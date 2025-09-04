@@ -1,0 +1,2129 @@
+<?php
+/**
+ * Dashboard Page Template
+ * Converted from Vue.js Dashboard.vue component
+ */
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// Initialize analytics classes to get real data
+$analytics_file = plugin_dir_path(__FILE__) . '../includes/analytics/class-ler-dashboard-analytics.php';
+$course_analytics_file = plugin_dir_path(__FILE__) . '../includes/analytics/class-ler-course-analytics.php';
+
+// Error tracking for better debugging
+$errors = array();
+$debug_info = array('start_time' => microtime(true));
+
+if (file_exists($analytics_file)) {
+    require_once $analytics_file;
+    
+    try {
+        // Validate class exists
+        if (!class_exists('LER_Dashboard_Analytics')) {
+            throw new Exception('LER_Dashboard_Analytics class not found after file inclusion');
+        }
+        
+        $dashboard_analytics = new LER_Dashboard_Analytics();
+        
+        // Get overview statistics with validation
+        $overview_stats = $dashboard_analytics->get_overview_stats();
+        if (empty($overview_stats) || !is_array($overview_stats)) {
+            $errors[] = 'Invalid overview statistics data';
+            throw new Exception('Failed to retrieve valid overview statistics');
+        }
+        
+        // Get recent activities with error handling
+        $recent_activities = $dashboard_analytics->get_activity_feed(10);
+        if (!is_array($recent_activities)) {
+            $errors[] = 'Invalid recent activities data';
+            $recent_activities = array();
+        }
+        
+        // Get enrollment trends data with validation
+        $enrollment_trends = $dashboard_analytics->get_enrollment_trends('30d');
+        if (!is_array($enrollment_trends)) {
+            $errors[] = 'Invalid enrollment trends data';
+            $enrollment_trends = array();
+        }
+        
+        // Get activity heatmap data with error handling
+        $activity_heatmap = $dashboard_analytics->get_activity_heatmap();
+        if (!is_array($activity_heatmap)) {
+            $errors[] = 'Invalid activity heatmap data';
+            $activity_heatmap = array();
+        }
+        
+        // Get country distribution with validation
+        $country_distribution = $dashboard_analytics->get_country_distribution();
+        if (!is_array($country_distribution)) {
+            $errors[] = 'Invalid country distribution data';
+            $country_distribution = array();
+        }
+        
+        // Get performance metrics with validation
+        $performance_metrics = $dashboard_analytics->get_performance_metrics();
+        if (empty($performance_metrics) || !is_array($performance_metrics)) {
+            $errors[] = 'Invalid performance metrics data';
+            $performance_metrics = array(
+                'avg_score' => 0,
+                'pass_rate' => 0,
+                'fail_rate' => 0
+            );
+        }
+        
+        $debug_info['data_load_time'] = microtime(true) - $debug_info['start_time'];
+        
+    } catch (Exception $e) {
+        // Handle errors gracefully with detailed logging
+        $errors[] = 'Dashboard data loading failed: ' . $e->getMessage();
+        
+        $overview_stats = array(
+            'total_learners' => 0,
+            'active_learners' => 0,
+            'enrolled_learners' => 0,
+            'total_courses' => 0,
+            'completion_rate' => 0,
+            'xapi_statements' => 0
+        );
+        $recent_activities = array();
+        $enrollment_trends = array();
+        $activity_heatmap = array();
+        $country_distribution = array();
+        $performance_metrics = array(
+            'avg_score' => 0,
+            'pass_rate' => 0,
+            'fail_rate' => 0
+        );
+        
+        // Log error for debugging with context
+        error_log('LER Dashboard Page Error: ' . $e->getMessage() . ' | File: ' . $e->getFile() . ' | Line: ' . $e->getLine());
+        $debug_info['error'] = $e->getMessage();
+    }
+} else {
+    // Fallback when analytics class is not available
+    $errors[] = 'Dashboard analytics file not found';
+    $overview_stats = array(
+        'total_learners' => 0,
+        'active_learners' => 0,
+        'enrolled_learners' => 0,
+        'total_courses' => 0,
+        'completion_rate' => 0,
+        'xapi_statements' => 0
+    );
+    $recent_activities = array();
+    $enrollment_trends = array();
+    $activity_heatmap = array();
+    $country_distribution = array();
+    $performance_metrics = array(
+        'avg_score' => 0,
+        'pass_rate' => 0,
+        'fail_rate' => 0
+    );
+    
+    error_log('LER Dashboard: Analytics file not found at ' . $analytics_file);
+}
+
+// Get total registered learners (subscribers) from WordPress database
+try {
+    global $wpdb;
+    
+    // Count total subscribers in WordPress
+    $total_subscribers = $wpdb->get_var(
+        "SELECT COUNT(*) 
+         FROM {$wpdb->users} u
+         INNER JOIN {$wpdb->usermeta} um ON u.ID = um.user_id 
+         WHERE um.meta_key = '{$wpdb->prefix}capabilities' 
+         AND um.meta_value LIKE '%subscriber%'"
+    );
+    
+    // If no specific subscriber count, fall back to total users
+    if (empty($total_subscribers)) {
+        $total_subscribers = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->users}");
+    }
+    
+    // Override the total_learners with actual subscriber count
+    $overview_stats['total_learners'] = (int) $total_subscribers;
+    
+    $debug_info['subscriber_count'] = $total_subscribers;
+    $debug_info['subscriber_query_time'] = microtime(true);
+    
+} catch (Exception $e) {
+    $errors[] = 'Subscriber count query failed: ' . $e->getMessage();
+    error_log('LER Subscriber Count Error: ' . $e->getMessage() . ' | File: ' . $e->getFile() . ' | Line: ' . $e->getLine());
+    
+    // Keep existing value or set to 0 if not available
+    if (!isset($overview_stats['total_learners'])) {
+        $overview_stats['total_learners'] = 0;
+    }
+}
+
+// Get country distribution from BuddyBoss user profiles
+try {
+    global $wpdb;
+    
+    // Query BuddyBoss profile fields for country data
+    // Check for common field names used for country/location
+    $country_query = "
+        SELECT 
+            bpf.value as country,
+            COUNT(*) as count
+        FROM {$wpdb->prefix}bp_xprofile_data bpf
+        INNER JOIN {$wpdb->users} u ON bpf.user_id = u.ID
+        INNER JOIN {$wpdb->prefix}bp_xprofile_fields bf ON bpf.field_id = bf.id
+        WHERE (
+            bf.name IN ('Country', 'country', 'Location', 'location', 'Country/Region', 'Geographic Location', 'Residence') 
+            OR bf.name LIKE '%country%' 
+            OR bf.name LIKE '%location%'
+        )
+        AND bpf.value != '' 
+        AND bpf.value IS NOT NULL
+        AND LENGTH(TRIM(bpf.value)) > 0
+        GROUP BY bpf.value
+        ORDER BY count DESC
+        LIMIT 20
+    ";
+    
+    $country_results = $wpdb->get_results($country_query);
+    
+    $country_distribution = array();
+    $total_countries = 0;
+    $top_country = 'Unknown';
+    
+    if ($country_results) {
+        foreach ($country_results as $country) {
+            // Clean up country names (trim, title case)
+            $country_name = trim($country->country);
+            if (!empty($country_name)) {
+                $country_distribution[] = array(
+                    'country' => $country_name,
+                    'count' => (int) $country->count,
+                    'percentage' => 0 // Will be calculated below
+                );
+            }
+        }
+        
+        // Calculate total users with country data
+        $total_with_country = array_sum(array_column($country_distribution, 'count'));
+        
+        // Calculate percentages
+        foreach ($country_distribution as &$country) {
+            $country['percentage'] = $total_with_country > 0 ? 
+                round(($country['count'] / $total_with_country) * 100, 1) : 0;
+        }
+        
+        $total_countries = count($country_distribution);
+        $top_country = $country_distribution[0]['country'] ?? 'Unknown';
+    }
+    
+    $debug_info['country_query_time'] = microtime(true);
+    $debug_info['countries_found'] = $total_countries;
+    $debug_info['total_with_country'] = isset($total_with_country) ? $total_with_country : 0;
+    
+} catch (Exception $e) {
+    $errors[] = 'Country distribution query failed: ' . $e->getMessage();
+    error_log('LER Country Distribution Error: ' . $e->getMessage() . ' | File: ' . $e->getFile() . ' | Line: ' . $e->getLine());
+    
+    $country_distribution = array();
+    $total_countries = 0;
+    $top_country = 'Unknown';
+}
+
+// Get course completion rates with enhanced error handling
+try {
+    // Primary: Use dashboard analytics since it has the completion rates method
+    if (method_exists($dashboard_analytics, 'get_completion_rates_by_course')) {
+        $course_completion_rates = $dashboard_analytics->get_completion_rates_by_course(10);
+    } else {
+        // Fallback: Use course analytics if dashboard method doesn't exist
+        if (file_exists($course_analytics_file)) {
+            require_once $course_analytics_file;
+            $course_analytics = new LER_Course_Analytics();
+            $course_completion_rates = $course_analytics->get_completion_rates(array('limit' => 10));
+        } else {
+            throw new Exception('Course analytics class file not found');
+        }
+    }
+    
+    if (!is_array($course_completion_rates)) {
+        $errors[] = 'Invalid course completion rates data';
+        $course_completion_rates = array();
+    }
+    
+} catch (Exception $e) {
+    $errors[] = 'Course completion rates loading failed: ' . $e->getMessage();
+    $course_completion_rates = array();
+    error_log('LER Course Completion Rates Error: ' . $e->getMessage() . ' | File: ' . $e->getFile() . ' | Line: ' . $e->getLine());
+}
+
+// Prepare additional data arrays with validation
+$completion_rates = !empty($course_completion_rates) ? $course_completion_rates : array();
+$enrollment_data = !empty($enrollment_trends) ? $enrollment_trends : array();
+
+// Log performance and error summary
+$debug_info['total_errors'] = count($errors);
+$debug_info['end_time'] = microtime(true);
+$debug_info['total_time'] = $debug_info['end_time'] - $debug_info['start_time'];
+
+if (!empty($errors) && WP_DEBUG) {
+    error_log('LER Dashboard Summary - Errors: ' . implode(', ', $errors) . ' | Load time: ' . $debug_info['total_time'] . 's');
+}
+?>
+
+<?php if (!empty($errors) && WP_DEBUG): ?>
+<!-- Debug Information (only shown when WP_DEBUG is true) -->
+<div class="ler-debug-info" style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; margin: 10px 0; border-radius: 4px;">
+    <strong>Debug Info:</strong> 
+    <?php echo esc_html(implode(', ', $errors)); ?> 
+    (Load time: <?php echo esc_html(number_format($debug_info['total_time'], 3)); ?>s)
+</div>
+<?php endif; ?>
+?>
+
+<div class="ler-content">
+    <div class="space-y-6">
+        <!-- KPI Cards -->
+        <div class="ler-kpi-grid">
+            <div class="ler-kpi-card">
+                <div class="kpi-header">
+                    <h3>Total Registered Learners</h3>
+                    <span class="kpi-help-text">Total registered learners</span>
+                </div>
+                <div class="ler-kpi-value" id="total-learners"><?php echo esc_html(number_format($overview_stats['total_learners'] ?? 0)); ?></div>
+                <div class="ler-kpi-change positive" id="total-learners-change">+12%</div>
+            </div>
+            <div class="ler-kpi-card">
+                <div class="kpi-header">
+                    <h3>Active Learners</h3>
+                    <span class="kpi-help-text">Users with activity in last 30 days</span>
+                </div>
+                <div class="ler-kpi-value" id="active-learners"><?php echo esc_html(number_format($overview_stats['active_learners'] ?? 0)); ?></div>
+                <div class="ler-kpi-change positive" id="active-learners-change">+8%</div>
+            </div>
+            <div class="ler-kpi-card">
+                <div class="kpi-header">
+                    <h3>Completion Rate</h3>
+                    <span class="kpi-help-text">% of enrolled courses completed</span>
+                </div>
+                <div class="ler-kpi-value" id="completion-rate"><?php echo esc_html(($overview_stats['completion_rate'] ?? 0) . '%'); ?></div>
+                <div class="ler-kpi-change positive" id="completion-rate-change">+5%</div>
+            </div>
+            <div class="ler-kpi-card">
+                <div class="kpi-header">
+                    <h3>Total Courses</h3>
+                    <span class="kpi-help-text">Published courses available</span>
+                </div>
+                <div class="ler-kpi-value" id="total-courses"><?php echo esc_html(number_format($overview_stats['total_courses'] ?? 0)); ?></div>
+                <div class="ler-kpi-change neutral" id="total-courses-change">---</div>
+            </div>
+            <div class="ler-kpi-card">
+                <div class="kpi-header">
+                    <h3>xAPI Statements</h3>
+                    <span class="kpi-help-text">Total experience tracking statements</span>
+                </div>
+                <div class="ler-kpi-value" id="xapi-statements"><?php echo esc_html(number_format($overview_stats['xapi_statements'] ?? 0)); ?></div>
+                <div class="ler-kpi-change positive" id="xapi-statements-change">+15%</div>
+            </div>
+        </div>
+
+        <!-- Data Freshness Indicator -->
+        <div id="data-freshness" class="data-freshness-indicator"></div>
+        <div id="dashboard-errors" class="dashboard-errors"></div>
+
+        <!-- Main Charts Row -->
+        <div class="ler-charts-row">
+            <!-- Enrollment Trends -->
+            <div class="ler-chart-card">
+                <div class="chart-header">
+                    <h3>Enrollment Trends</h3>
+                    <div class="chart-controls">
+                        <select id="enrollment-period" class="chart-period-select">
+                            <option value="7d">Last 7 days</option>
+                            <option value="30d" selected>Last 30 days</option>
+                            <option value="90d">Last 90 days</option>
+                            <option value="1y">Last year</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                        <div id="enrollment-custom-range" class="custom-date-range" style="display: none;">
+                            <input type="date" id="enrollment-start-date" class="date-input">
+                            <span>to</span>
+                            <input type="date" id="enrollment-end-date" class="date-input">
+                            <button id="enrollment-apply-range" class="apply-range-btn">Apply</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="enrollment-trends-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Course Completion Rates -->
+            <div class="ler-chart-card">
+                <div class="chart-header">
+                    <h3>Course Completion Rates</h3>
+                    <span class="chart-help-text">Individual course completion percentages</span>
+                </div>
+                <div class="course-completion-list" id="course-completion-rates">
+                    <?php if (!empty($course_completion_rates)) : ?>
+                        <?php foreach ($course_completion_rates as $index => $course) : ?>
+                            <div class="completion-item">
+                                <span class="completion-rank">#<?php echo esc_html($index + 1); ?></span>
+                                <span class="completion-course"><?php echo esc_html($course['title'] ?? 'Unknown Course'); ?></span>
+                                <span class="completion-rate"><?php echo esc_html(($course['completion_rate'] ?? 0) . '%'); ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else : ?>
+                        <div class="completion-item loading">
+                            <span class="completion-rank">#</span>
+                            <span class="completion-course">No course data available</span>
+                            <span class="completion-rate">--%</span>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="completion-pagination">
+                    <button id="completion-prev" class="pagination-btn" disabled>Previous</button>
+                    <span id="completion-page-info" class="page-info">Page 1 of 1</span>
+                    <button id="completion-next" class="pagination-btn" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Charts Row -->
+        <div class="ler-charts-row ler-charts-row-4">
+            <!-- Registered Learners by Enrollment Status -->
+            <div class="ler-chart-card">
+                <div class="chart-header">
+                    <h3>Registered Learners by Course Enrollment</h3>
+                    <span class="chart-help-text">Distribution of registered learners enrolled vs not enrolled in courses</span>
+                </div>
+                <div class="chart-container chart-container-small">
+                    <canvas id="enrollment-status-chart"></canvas>
+                </div>
+                <div class="enrollment-stats">
+                    <div class="stat-row">
+                        <span class="stat-dot enrolled"></span>
+                        <span class="stat-label">Enrolled</span>
+                        <span class="stat-value" id="enrolled-count"><?php echo esc_html(number_format($overview_stats['enrolled_learners'] ?? 0)); ?></span>
+                        <span class="stat-percentage" id="enrolled-percentage">(<?php 
+                            $total_registered = $overview_stats['total_learners'] ?? 0;
+                            $enrolled_count = $overview_stats['enrolled_learners'] ?? 0;
+                            $enrolled_percentage = $total_registered > 0 ? round(($enrolled_count / $total_registered) * 100, 1) : 0;
+                            echo esc_html($enrolled_percentage . '%');
+                        ?>)</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-dot not-enrolled"></span>
+                        <span class="stat-label">Not Enrolled</span>
+                        <span class="stat-value" id="not-enrolled-count"><?php 
+                            $not_enrolled = $total_registered - $enrolled_count;
+                            echo esc_html(number_format(max(0, $not_enrolled))); 
+                        ?></span>
+                        <span class="stat-percentage" id="not-enrolled-percentage">(<?php 
+                            $not_enrolled_percentage = 100 - $enrolled_percentage;
+                            echo esc_html($not_enrolled_percentage . '%');
+                        ?>)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="ler-chart-card">
+                <div class="chart-header">
+                    <h3>Performance Overview</h3>
+                    <span class="chart-help-text">Quiz scores and pass rates (real-time + historical)</span>
+                </div>
+                <div class="performance-controls">
+                    <div class="period-selector">
+                        <button class="period-btn" data-period="7d">7 Days</button>
+                        <button class="period-btn active" data-period="30d">30 Days</button>
+                        <button class="period-btn" data-period="90d">90 Days</button>
+                        <button class="period-btn" data-period="all">All Time</button>
+                    </div>
+                </div>
+                <div class="performance-metrics">
+                    <div class="metric-row">
+                        <span class="metric-label">Average Score</span>
+                        <span class="metric-value" id="avg-score"><?php echo esc_html(($performance_metrics['avg_score'] ?? 0) . '%'); ?></span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Pass Rate</span>
+                        <span class="metric-value metric-success" id="pass-rate"><?php echo esc_html(($performance_metrics['pass_rate'] ?? 0) . '%'); ?></span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Fail Rate</span>
+                        <span class="metric-value metric-danger" id="fail-rate"><?php echo esc_html(($performance_metrics['fail_rate'] ?? 0) . '%'); ?></span>
+                    </div>
+                </div>
+                <div class="mini-chart-container">
+                    <canvas id="performance-trends-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="ler-activity-card">
+                <div class="chart-header">
+                    <h3>Recent Activity</h3>
+                    <span class="chart-help-text">Latest course enrollments and completions</span>
+                </div>
+                <div class="activity-controls">
+                    <div class="activity-search">
+                        <input type="text" id="activity-search" placeholder="Search learners..." class="activity-search-input">
+                    </div>
+                    <div class="activity-filter">
+                        <select id="activity-period" class="activity-period-select">
+                            <option value="7d">Last 7 days</option>
+                            <option value="30d" selected>Last 30 days</option>
+                            <option value="90d">Last 90 days</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="activity-headers">
+                    <div class="activity-header-learners">LEARNERS</div>
+                    <div class="activity-header-date">DATE</div>
+                </div>
+                <div class="ler-activity-list" id="recent-activities">
+                    <?php if (!empty($recent_activities)) : ?>
+                        <?php foreach ($recent_activities as $activity) : ?>
+                            <div class="ler-activity-item">
+                                <div class="activity-avatar">
+                                    <img src="<?php echo esc_url($activity['avatar'] ?? get_avatar_url(0)); ?>" alt="<?php echo esc_attr($activity['learner_name'] ?? 'Unknown'); ?>">
+                                </div>
+                                <div class="activity-details">
+                                    <p><strong><?php echo esc_html($activity['learner_name'] ?? 'Unknown Learner'); ?></strong> <?php echo esc_html($activity['action'] ?? 'performed an action'); ?> <strong><?php echo esc_html($activity['course_name'] ?? 'Unknown Course'); ?></strong></p>
+                                    <small><?php echo esc_html($activity['time_ago'] ?? 'Unknown time'); ?></small>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else : ?>
+                        <div class="ler-activity-item loading">
+                            <p>No recent activities found</p>
+                            <small>Check back later</small>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="activity-view-more">
+                    <button id="view-more-activities" class="view-more-btn">View More</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Analytics Row -->
+        <div class="ler-charts-row">
+            <!-- User Engagement Heatmap -->
+            <div class="ler-chart-card">
+                <div class="chart-header">
+                    <h3>Activity Heatmap (Hours)</h3>
+                    <span class="chart-help-text">Learning activity by hour of day and day of week</span>
+                </div>
+                <div class="heatmap-container">
+                    <div class="heatmap-legend">
+                        <span class="legend-label">Less</span>
+                        <div class="legend-colors">
+                            <div class="legend-color" data-level="0"></div>
+                            <div class="legend-color" data-level="1"></div>
+                            <div class="legend-color" data-level="2"></div>
+                            <div class="legend-color" data-level="3"></div>
+                            <div class="legend-color" data-level="4"></div>
+                        </div>
+                        <span class="legend-label">More</span>
+                    </div>
+                    <div class="activity-heatmap" id="activity-heatmap">
+                        <div class="heatmap-loading">Loading activity data...</div>
+                    </div>
+                    <div class="heatmap-tooltip" id="heatmap-tooltip"></div>
+                </div>
+            </div>
+
+            <!-- Learners by Country -->
+            <div class="ler-chart-card">
+                <div class="chart-header">
+                    <h3>Learners by Country</h3>
+                    <span class="chart-help-text">Geographic distribution of registered learners from BuddyBoss profiles</span>
+                </div>
+                <div class="country-distribution" id="country-distribution">
+                    <div class="country-loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading geographic data...</p>
+                    </div>
+                </div>
+                <div class="country-stats" id="country-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Total Countries</span>
+                        <span class="stat-value" id="total-countries"><?php echo esc_html($total_countries); ?></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Top Country</span>
+                        <span class="stat-value" id="top-country"><?php echo esc_html($top_country); ?></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php
+// Debug enrollment data before JSON encoding
+if (WP_DEBUG) {
+    error_log('Enrollment data before JSON encoding: ' . print_r($enrollment_data, true));
+    error_log('Enrollment data type: ' . gettype($enrollment_data));
+    if (is_array($enrollment_data)) {
+        error_log('Enrollment data count: ' . count($enrollment_data));
+        if (!empty($enrollment_data)) {
+            error_log('First enrollment item: ' . print_r(reset($enrollment_data), true));
+        }
+    }
+}
+?>
+
+<script>
+// Pass PHP data to JavaScript with error checking
+try {
+    window.lerDashboardData = {
+        overview: <?php echo json_encode($overview_stats ?: array(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+        performance: <?php echo json_encode($performance_metrics ?: array(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+        completionRates: <?php echo json_encode($completion_rates ?: array(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+        enrollmentData: <?php echo json_encode($enrollment_data ?: array(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+        recentActivities: <?php echo json_encode($recent_activities ?: array(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+        countryDistribution: <?php echo json_encode($country_distribution ?: array(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+        lastUpdated: '<?php echo esc_js(current_time('mysql')); ?>'
+    };
+    console.log('LER Dashboard Data:', window.lerDashboardData);
+    console.log('Enrollment Data specifically:', window.lerDashboardData.enrollmentData);
+} catch (e) {
+    console.error('Error initializing dashboard data:', e);
+    window.lerDashboardData = {
+        overview: [],
+        performance: [],
+        completionRates: [],
+        enrollmentData: [],
+        recentActivities: [],
+        countryDistribution: [],
+        lastUpdated: '<?php echo esc_js(current_time('mysql')); ?>'
+    };
+}
+</script>
+
+<!-- Chart.js Library - Load before main script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Enhanced Dashboard with Real-time Data
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Dashboard script loaded');
+    console.log('Chart available:', typeof Chart);
+    console.log('Dashboard data:', window.lerDashboardData);
+    
+    const DashboardPage = {
+        refreshInterval: null,
+        autoRefresh: true,
+        refreshRate: 30000,
+        
+        init: function() {
+            console.log('Initializing dashboard...');
+            this.initializeWithServerData();
+        },
+        
+        initializeWithServerData: function() {
+            console.log('Initializing dashboard with server data:', window.lerDashboardData);
+            
+            // Initialize enrollment trends with server data
+            if (window.lerDashboardData && window.lerDashboardData.enrollmentData) {
+                console.log('Calling updateEnrollmentTrends with:', window.lerDashboardData.enrollmentData);
+                this.updateEnrollmentTrends(window.lerDashboardData.enrollmentData);
+            }
+        },
+        
+        updateEnrollmentTrends: function(trends) {
+            console.log('updateEnrollmentTrends called with:', trends);
+            const chartContainer = document.getElementById('enrollment-trends-chart');
+            if (!chartContainer) {
+                console.error('Chart container not found: enrollment-trends-chart');
+                return;
+            }
+            if (!trends) {
+                console.warn('No trends data provided');
+                return;
+            }
+            if (!Array.isArray(trends)) {
+                console.error('Trends data is not an array:', trends);
+                return;
+            }
+            console.log('Chart container found, proceeding with chart creation');
+
+            // Destroy existing chart if it exists
+            if (this.enrollmentChart) {
+                this.enrollmentChart.destroy();
+            }
+
+            // Prepare data for Chart.js
+            const labels = trends.map(item => {
+                const date = new Date(item.date);
+                return date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+            });
+
+            const enrollmentData = trends.map(item => item.enrollments || 0);
+
+            // Create Chart.js bar chart
+            this.enrollmentChart = new Chart(chartContainer, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'New Enrollments',
+                        data: enrollmentData,
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label;
+                                },
+                                label: function(context) {
+                                    return context.parsed.y + ' new enrollments';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return Number.isInteger(value) ? value : '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    };
+
+    // Initialize dashboard
+    DashboardPage.init();
+        refreshInterval: null,
+        autoRefresh: true,
+        refreshRate: 30000, // 30 seconds
+        currentCompletionData: null,
+        currentCompletionPage: 1,
+        completionItemsPerPage: 10,
+        dataCache: new Map(), // Add caching
+        lastCacheTime: new Map(),
+        cacheTimeout: 60000, // 1 minute cache
+
+        init: function() {
+            // Use server-side data as initial values for better performance
+            this.initializeWithServerData();
+            
+            // Only load real-time updates via API
+            this.loadRealTimeUpdates();
+            this.loadPerformanceData();
+            this.loadCountryData();
+            this.setupAutoRefresh();
+            this.setupEventListeners();
+            this.initializeActivityControls();
+        },
+
+        initializeWithServerData: function() {
+            console.log('Initializing dashboard with server data:', window.lerDashboardData);
+            
+            // Update KPIs with server data
+            if (window.lerDashboardData.overview) {
+                this.updateKPIs(window.lerDashboardData.overview);
+            }
+            
+            // Update recent activities with server data
+            if (window.lerDashboardData.recentActivities) {
+                this.updateRecentActivities(window.lerDashboardData.recentActivities);
+            }
+            
+            // Initialize charts with server data
+            if (window.lerDashboardData.completionRates) {
+                this.updateCompletionChart(window.lerDashboardData.completionRates);
+            }
+            
+            // Initialize enrollment trends with server data
+            if (window.lerDashboardData.enrollmentData) {
+                this.updateEnrollmentTrends(window.lerDashboardData.enrollmentData);
+            }
+            
+            // Initialize country distribution with server data
+            if (window.lerDashboardData.countryDistribution) {
+                this.updateCountryDistribution(window.lerDashboardData.countryDistribution);
+            }
+            
+            // Show data freshness
+            this.showDataFreshness(window.lerDashboardData.lastUpdated, 'Server-side');
+        },
+
+        loadRealTimeUpdates: function() {
+            // Only load real-time data that needs frequent updates
+            this.loadActivityHeatmap();
+            this.loadSystemHealth();
+        },
+
+        setupEventListeners: function() {
+            // Period selectors
+            document.getElementById('enrollment-period')?.addEventListener('change', (e) => {
+                const customRange = document.getElementById('enrollment-custom-range');
+                if (e.target.value === 'custom') {
+                    customRange.style.display = 'flex';
+                    // Set default dates
+                    const endDate = new Date();
+                    const startDate = new Date();
+                    startDate.setDate(startDate.getDate() - 30);
+                    
+                    document.getElementById('enrollment-start-date').value = startDate.toISOString().split('T')[0];
+                    document.getElementById('enrollment-end-date').value = endDate.toISOString().split('T')[0];
+                } else {
+                    customRange.style.display = 'none';
+                    this.loadDashboardData();
+                }
+            });
+
+            // Custom date range apply button
+            document.getElementById('enrollment-apply-range')?.addEventListener('click', () => {
+                this.loadDashboardData();
+            });
+
+            // Activity period selector
+            document.getElementById('activity-period')?.addEventListener('change', () => {
+                this.loadDashboardData();
+            });
+
+            // Performance period selectors
+            document.querySelectorAll('.performance-controls .period-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    // Remove active class from all buttons
+                    document.querySelectorAll('.performance-controls .period-btn').forEach(b => b.classList.remove('active'));
+                    // Add active class to clicked button
+                    e.target.classList.add('active');
+                    // Load performance data for selected period
+                    this.loadPerformanceDataForPeriod(e.target.dataset.period);
+                });
+            });
+
+            // View More Activities button
+            document.getElementById('view-more-activities')?.addEventListener('click', () => {
+                this.loadMoreActivities();
+            });
+
+            // Manual refresh button (if exists)
+            document.getElementById('refresh-dashboard')?.addEventListener('click', () => {
+                this.loadDashboardData(true);
+            });
+        },
+
+        setupAutoRefresh: function() {
+            if (this.autoRefresh) {
+                this.refreshInterval = setInterval(() => {
+                    // Only refresh specific components, not entire dashboard
+                    this.loadActivityHeatmap();
+                    this.loadSystemHealth();
+                    this.refreshKPITrends();
+                }, this.refreshRate);
+                
+                console.log('Auto-refresh enabled: every', this.refreshRate / 1000, 'seconds');
+            }
+        },
+
+        // Caching methods for better performance
+        getCachedData: function(key) {
+            const cached = this.dataCache.get(key);
+            const cacheTime = this.lastCacheTime.get(key);
+            
+            if (cached && cacheTime && (Date.now() - cacheTime) < this.cacheTimeout) {
+                console.log('Using cached data for:', key);
+                return cached;
+            }
+            
+            return null;
+        },
+
+        setCachedData: function(key, data) {
+            this.dataCache.set(key, data);
+            this.lastCacheTime.set(key, Date.now());
+        },
+
+        refreshKPITrends: function() {
+            // Lightweight refresh of just the KPI trends
+            fetch(`${lerAdmin.restUrl}dashboard-kpi-trends`, {
+                headers: { 'X-WP-Nonce': lerAdmin.nonce }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.updateKPITrends(data.data);
+                }
+            })
+            .catch(error => {
+                console.warn('KPI trends refresh failed:', error);
+            });
+        },
+
+        loadActivityHeatmap: function() {
+            fetch(`${lerAdmin.restUrl}dashboard-activity-heatmap`, {
+                headers: { 'X-WP-Nonce': lerAdmin.nonce }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.updateActivityHeatmap(data.data);
+                }
+            })
+            .catch(error => {
+                console.warn('Activity heatmap load failed:', error);
+                // Use server-side data as fallback
+                if (window.lerDashboardData.activityHeatmap) {
+                    this.updateActivityHeatmap(window.lerDashboardData.activityHeatmap);
+                }
+            });
+        },
+
+        loadSystemHealth: function() {
+            fetch(`${lerAdmin.restUrl}dashboard-system-health`, {
+                headers: { 'X-WP-Nonce': lerAdmin.nonce }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.updateSystemHealth(data.data);
+                }
+            })
+            .catch(error => {
+                console.warn('System health load failed:', error);
+                // Show basic system health indicator
+                this.updateSystemHealth({ status: 'unknown', message: 'Status unavailable' });
+            });
+        },
+
+        loadDashboardData: function(showLoading = false) {
+            // Optimized: Only reload data when filters change
+            if (showLoading) {
+                this.showLoading();
+            }
+
+            // Get enrollment period parameters
+            const enrollmentPeriod = document.getElementById('enrollment-period')?.value || '30d';
+            const activityPeriod = document.getElementById('activity-period')?.value || '30d';
+            let periodParams = '';
+            
+            if (enrollmentPeriod === 'custom') {
+                const startDate = document.getElementById('enrollment-start-date')?.value;
+                const endDate = document.getElementById('enrollment-end-date')?.value;
+                if (startDate && endDate) {
+                    periodParams = `&start_date=${startDate}&end_date=${endDate}`;
+                }
+            } else {
+                periodParams = `&period=${enrollmentPeriod}`;
+            }
+
+            // Add activity period parameter
+            periodParams += `&activity_period=${activityPeriod}`;
+
+            // Only fetch filtered data, not all dashboard data
+            fetch(`${lerAdmin.restUrl}dashboard-filtered?${periodParams}`, {
+                headers: { 'X-WP-Nonce': lerAdmin.nonce }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('Dashboard filtered data:', data);
+                    this.updateRecentActivities(data.data.recent_activities);
+                    this.updateEnrollmentTrends(data.data.enrollment_trends);
+                    this.showDataFreshness(data.meta.last_updated, data.meta.query_time);
+                }
+            })
+            .catch(error => {
+                console.error('Dashboard filter error:', error);
+                this.showError('Error loading filtered data');
+            })
+            .finally(() => {
+                this.hideLoading();
+            });
+        },
+
+        updateKPIs: function(summary) {
+            document.getElementById('total-learners').textContent = summary.total_learners.toLocaleString();
+            document.getElementById('active-learners').textContent = summary.active_learners.toLocaleString();
+            
+            // Use the pre-calculated completion rate from the backend
+            const completionRate = summary.completion_rate || 0;
+            document.getElementById('completion-rate').textContent = completionRate + '%';
+
+            // Update new KPI cards
+            document.getElementById('total-courses').textContent = summary.total_courses.toLocaleString();
+            document.getElementById('xapi-statements').textContent = summary.xapi_statements.toLocaleString();
+
+            // Calculate and update trends
+            this.updateKPITrends(summary);
+            
+            // Add real-time indicators
+            this.addRealtimeIndicators();
+        },
+
+        updateKPITrends: function(summary) {
+            // Use actual historical data if available, otherwise show loading state
+            if (summary.historical_trends) {
+                const trends = summary.historical_trends;
+                
+                // Calculate actual percentage changes from previous period
+                document.getElementById('total-learners-change').textContent = trends.total_learners_change || 'Loading...';
+                document.getElementById('active-learners-change').textContent = trends.active_learners_change || 'Loading...';
+                document.getElementById('completion-rate-change').textContent = trends.completion_rate_change || 'Loading...';
+                document.getElementById('total-courses-change').textContent = trends.total_courses_change || 'Loading...';
+                document.getElementById('xapi-statements-change').textContent = trends.xapi_statements_change || 'Loading...';
+                
+                // Update trend classes based on positive/negative values
+                this.updateTrendClasses(trends);
+            } else {
+                // Load historical data for trend calculations
+                this.loadHistoricalTrends(summary);
+            }
+        },
+
+        loadHistoricalTrends: function(currentSummary) {
+            // Fetch historical data for trend calculations
+            fetch(`${lerAdmin.restUrl}dashboard-trends?period=30d`, {
+                headers: { 'X-WP-Nonce': lerAdmin.nonce }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const trends = this.calculateTrends(currentSummary, data.data.previous_period);
+                    
+                    document.getElementById('total-learners-change').textContent = trends.total_learners;
+                    document.getElementById('active-learners-change').textContent = trends.active_learners;
+                    document.getElementById('completion-rate-change').textContent = trends.completion_rate;
+                    document.getElementById('total-courses-change').textContent = trends.total_courses;
+                    document.getElementById('xapi-statements-change').textContent = trends.xapi_statements;
+                    
+                    this.updateTrendClasses(trends);
+                }
+            })
+            .catch(error => {
+                console.error('Trends loading error:', error);
+                // Show placeholders with indicators they're not real data
+                document.getElementById('total-learners-change').textContent = '---';
+                document.getElementById('active-learners-change').textContent = '---';
+                document.getElementById('completion-rate-change').textContent = '---';
+                document.getElementById('total-courses-change').textContent = '---';
+                document.getElementById('xapi-statements-change').textContent = '---';
+            });
+        },
+
+        calculateTrends: function(current, previous) {
+            const calculatePercentChange = (current, previous) => {
+                if (!previous || previous === 0) return '---';
+                const change = ((current - previous) / previous) * 100;
+                const sign = change > 0 ? '+' : '';
+                return sign + change.toFixed(1) + '%';
+            };
+
+            return {
+                total_learners: calculatePercentChange(current.total_learners, previous.total_learners),
+                active_learners: calculatePercentChange(current.active_learners, previous.active_learners),
+                completion_rate: calculatePercentChange(current.total_completions / Math.max(current.total_learners, 1), previous.total_completions / Math.max(previous.total_learners, 1)),
+                total_courses: calculatePercentChange(current.total_courses, previous.total_courses),
+                xapi_statements: calculatePercentChange(current.xapi_statements, previous.xapi_statements)
+            };
+        },
+
+        updateTrendClasses: function(trends) {
+            const updateClass = (elementId, value) => {
+                const element = document.getElementById(elementId);
+                if (element) {
+                    element.classList.remove('positive', 'negative', 'neutral');
+                    if (value.includes('+')) {
+                        element.classList.add('positive');
+                    } else if (value.includes('-')) {
+                        element.classList.add('negative');
+                    } else {
+                        element.classList.add('neutral');
+                    }
+                }
+            };
+
+            updateClass('total-learners-change', trends.total_learners || '');
+            updateClass('active-learners-change', trends.active_learners || '');
+            updateClass('completion-rate-change', trends.completion_rate || '');
+            updateClass('total-courses-change', trends.total_courses || '');
+            updateClass('xapi-statements-change', trends.xapi_statements || '');
+        },
+
+        updateCountryDistribution: function(countryData) {
+            const distributionContainer = document.getElementById('country-distribution');
+            const statsContainer = document.getElementById('country-stats');
+            
+            if (!distributionContainer) return;
+
+            if (!countryData || !Array.isArray(countryData) || countryData.length === 0) {
+                distributionContainer.innerHTML = `
+                    <div class="no-data">
+                        <div class="no-data-icon">🌍</div>
+                        <p>No geographic data available</p>
+                        <small>Country information will appear when users fill their BuddyBoss profiles with location data.</small>
+                    </div>
+                `;
+                return;
+            }
+
+            // Create country list with bar visualization
+            const maxCount = Math.max(...countryData.map(c => c.count));
+            const countriesList = countryData.slice(0, 10).map((country, index) => {
+                const barWidth = (country.count / maxCount) * 100;
+                return `
+                    <div class="country-item">
+                        <div class="country-rank">#${index + 1}</div>
+                        <div class="country-info">
+                            <div class="country-details">
+                                <h4>${country.country}</h4>
+                                <div class="country-bar-container">
+                                    <div class="country-bar" style="width: ${barWidth}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="country-stats">
+                            <div class="country-count">${country.count}</div>
+                            <div class="country-percentage">${country.percentage}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            distributionContainer.innerHTML = `
+                <div class="country-list">
+                    ${countriesList}
+                </div>
+                <style>
+                    .country-item { 
+                        display: flex; 
+                        align-items: center; 
+                        padding: 12px 0; 
+                        border-bottom: 1px solid #eee; 
+                    }
+                    .country-rank { 
+                        font-weight: bold; 
+                        color: #666; 
+                        width: 30px; 
+                    }
+                    .country-info { 
+                        flex: 1; 
+                        margin: 0 15px; 
+                    }
+                    .country-details h4 { 
+                        margin: 0 0 8px 0; 
+                        font-size: 14px; 
+                        color: #333; 
+                    }
+                    .country-bar-container { 
+                        width: 100%; 
+                        height: 6px; 
+                        background: #f0f0f0; 
+                        border-radius: 3px; 
+                        overflow: hidden; 
+                    }
+                    .country-bar { 
+                        height: 100%; 
+                        background: linear-gradient(90deg, #4F46E5, #06B6D4); 
+                        border-radius: 3px; 
+                    }
+                    .country-stats { 
+                        text-align: right; 
+                        min-width: 60px; 
+                    }
+                    .country-count { 
+                        font-weight: bold; 
+                        color: #333; 
+                        font-size: 16px; 
+                    }
+                    .country-percentage { 
+                        color: #666; 
+                        font-size: 12px; 
+                    }
+                    .no-data { 
+                        text-align: center; 
+                        padding: 40px 20px; 
+                        color: #666; 
+                    }
+                    .no-data-icon { 
+                        font-size: 32px; 
+                        margin-bottom: 16px; 
+                    }
+                </style>
+            `;
+        },
+
+        loadCountryData: function() {
+            // Use server-side country data instead of API call
+            if (window.lerDashboardData.countryDistribution) {
+                this.updateCountryDistribution(window.lerDashboardData.countryDistribution);
+            } else {
+                // Show message that no country data is available
+                this.updateCountryDistribution(null);
+            }
+        },
+
+        loadCountryDataForPeriod: function(period) {
+            // Country data is now static from BuddyBoss profiles, no period filtering needed
+            this.loadCountryData();
+        },
+
+        updateEnrollmentTrends: function(trends) {
+            console.log('updateEnrollmentTrends called with:', trends);
+            const chartContainer = document.getElementById('enrollment-trends-chart');
+            if (!chartContainer) {
+                console.error('Chart container not found: enrollment-trends-chart');
+                return;
+            }
+            if (!trends) {
+                console.warn('No trends data provided');
+                return;
+            }
+            console.log('Chart container found, proceeding with chart creation');
+
+            // Destroy existing chart if it exists
+            if (this.enrollmentChart) {
+                this.enrollmentChart.destroy();
+            }
+
+            // Prepare data for Chart.js
+            const labels = trends.map(item => {
+                const date = new Date(item.date);
+                return date.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+            });
+
+            const enrollmentData = trends.map(item => item.enrollments || 0);
+
+            // Create Chart.js bar chart
+            this.enrollmentChart = new Chart(chartContainer, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'New Enrollments',
+                        data: enrollmentData,
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label;
+                                },
+                                label: function(context) {
+                                    return `${context.parsed.y} new enrollments`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return Number.isInteger(value) ? value : '';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        },
+
+        updateCompletionChart: function(summary) {
+            // Get course completion data and update the list
+            this.loadCourseCompletionRates();
+        },
+
+        loadCourseCompletionRates: function() {
+            const container = document.getElementById('course-completion-rates');
+            if (!container) return;
+
+            // Show loading state
+            container.innerHTML = '<div class="completion-item loading"><span class="completion-rank">#</span><span class="completion-course">Loading courses...</span><span class="completion-rate">--%</span></div>';
+
+            // Make API call to get course completion data
+            fetch(`${lerAdmin.restUrl}courses/completion-rates`, {
+                headers: { 'X-WP-Nonce': lerAdmin.nonce }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Completion rates response:', data);
+                    if (data.success && data.data.courses && data.data.courses.length > 0) {
+                        this.currentCompletionData = data.data.courses;
+                        this.currentCompletionPage = 1;
+                        this.completionItemsPerPage = 10;
+                        this.renderCompletionPage();
+                    } else {
+                        this.showCompletionError('No course completion data available');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading completion rates:', error);
+                    this.showCompletionError('Failed to load completion data');
+                });
+        },
+
+        renderCompletionPage: function() {
+            const container = document.getElementById('course-completion-rates');
+            if (!container || !this.currentCompletionData) return;
+
+            const startIndex = (this.currentCompletionPage - 1) * this.completionItemsPerPage;
+            const endIndex = startIndex + this.completionItemsPerPage;
+            const pageData = this.currentCompletionData.slice(startIndex, endIndex);
+
+            if (pageData.length === 0) {
+                container.innerHTML = '<div class="completion-item"><span class="completion-rank">-</span><span class="completion-course">No courses found</span><span class="completion-rate">0%</span></div>';
+                return;
+            }
+
+            container.innerHTML = pageData.map((course, index) => {
+                const rank = startIndex + index + 1;
+                const rate = parseFloat(course.completion_rate) || 0;
+                const rateClass = rate >= 75 ? 'high' : rate >= 40 ? 'medium' : 'low';
+                const enrolled = course.total_enrolled || 0;
+                const completed = course.total_completed || 0;
+                
+                return `
+                    <div class="completion-item" data-course-id="${course.course_id}">
+                        <span class="completion-rank">${rank}</span>
+                        <div class="completion-course">
+                            <div class="course-title" title="${course.course_title}">${course.course_title}</div>
+                            <div class="course-stats">${completed}/${enrolled} completed</div>
+                        </div>
+                        <span class="completion-rate ${rateClass}">${rate.toFixed(1)}%</span>
+                    </div>
+                `;
+            }).join('');
+
+            this.updateCompletionPagination();
+        },
+
+        updateCompletionPagination: function() {
+            if (!this.currentCompletionData) return;
+
+            const totalPages = Math.ceil(this.currentCompletionData.length / this.completionItemsPerPage);
+            const prevBtn = document.getElementById('completion-prev');
+            const nextBtn = document.getElementById('completion-next');
+            const pageInfo = document.getElementById('completion-page-info');
+
+            if (prevBtn) {
+                prevBtn.disabled = this.currentCompletionPage <= 1;
+            }
+
+            if (nextBtn) {
+                nextBtn.disabled = this.currentCompletionPage >= totalPages;
+            }
+
+            if (pageInfo) {
+                pageInfo.textContent = `Page ${this.currentCompletionPage} of ${totalPages}`;
+            }
+        },
+
+        showCompletionError: function(message) {
+            const container = document.getElementById('course-completion-rates');
+            if (container) {
+                container.innerHTML = `<div class="completion-item error"><span class="completion-rank">!</span><span class="completion-course">${message}</span><span class="completion-rate">--%</span></div>`;
+            }
+        },
+
+        updateEnrollmentStatusChart: function(summary) {
+            const chartContainer = document.getElementById('enrollment-status-chart');
+            if (!chartContainer || !summary) return;
+
+            // Calculate enrollment data
+            const totalLearners = summary.total_learners || 0;
+            const enrolledLearners = summary.enrolled_learners || 0; // Use the new enrolled_learners field
+            const notEnrolledLearners = Math.max(0, totalLearners - enrolledLearners);
+            
+            // Update the statistics text
+            document.getElementById('enrolled-count').textContent = enrolledLearners.toLocaleString();
+            document.getElementById('not-enrolled-count').textContent = notEnrolledLearners.toLocaleString();
+            
+            if (totalLearners > 0) {
+                const enrolledPercentage = ((enrolledLearners / totalLearners) * 100).toFixed(1);
+                const notEnrolledPercentage = ((notEnrolledLearners / totalLearners) * 100).toFixed(1);
+                
+                document.getElementById('enrolled-percentage').textContent = `(${enrolledPercentage}%)`;
+                document.getElementById('not-enrolled-percentage').textContent = `(${notEnrolledPercentage}%)`;
+                
+                // Create the donut chart
+                this.createEnrollmentDonutChart(chartContainer, enrolledLearners, notEnrolledLearners);
+            } else {
+                document.getElementById('enrolled-percentage').textContent = '(0%)';
+                document.getElementById('not-enrolled-percentage').textContent = '(0%)';
+                this.createEnrollmentDonutChart(chartContainer, 0, 0);
+            }
+        },
+
+        createEnrollmentDonutChart: function(canvas, enrolled, notEnrolled) {
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = Math.min(width, 200);
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            const total = enrolled + notEnrolled;
+            if (total === 0) {
+                // Show empty state
+                ctx.strokeStyle = '#E5E7EB';
+                ctx.lineWidth = 20;
+                ctx.beginPath();
+                ctx.arc(width / 2, height / 2, Math.min(width, height) / 2 - 30, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#9CA3AF';
+                ctx.font = '14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('No data', width / 2, height / 2);
+                return;
+            }
+            
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(width, height) / 2 - 30;
+            const lineWidth = 20;
+            
+            // Calculate angles
+            const enrolledAngle = (enrolled / total) * 2 * Math.PI;
+            const notEnrolledAngle = (notEnrolled / total) * 2 * Math.PI;
+            
+            // Draw enrolled arc (orange)
+            ctx.lineWidth = lineWidth;
+            ctx.strokeStyle = '#F97316'; // Orange color
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + enrolledAngle);
+            ctx.stroke();
+            
+            // Draw not enrolled arc (teal)
+            ctx.strokeStyle = '#0F766E'; // Teal color
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, -Math.PI / 2 + enrolledAngle, -Math.PI / 2 + enrolledAngle + notEnrolledAngle);
+            ctx.stroke();
+            
+            // Add center text with total
+            ctx.fillStyle = '#1F2937';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(total.toLocaleString(), centerX, centerY - 5);
+            
+            ctx.font = '12px sans-serif';
+            ctx.fillStyle = '#6B7280';
+            ctx.fillText('Registered Learners', centerX, centerY + 15);
+        },
+
+        loadPerformanceData: function() {
+            this.loadPerformanceDataForPeriod('30d'); // Default to 30 days
+        },
+
+        loadPerformanceDataForPeriod: function(period) {
+            // Load performance overview data from new performance endpoint
+            fetch(`${lerAdmin.restUrl}performance-overview?period=${period}`, {
+                headers: { 'X-WP-Nonce': lerAdmin.nonce }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data) {
+                    this.updatePerformanceMetrics(data.data);
+                    this.updatePerformanceTrends(data.data.trends);
+                } else {
+                    console.warn('No performance data available:', data);
+                    this.setDefaultPerformanceValues();
+                }
+            })
+            .catch(error => {
+                console.error('Performance data error:', error);
+                this.setDefaultPerformanceValues();
+            });
+        },
+
+        setDefaultPerformanceValues: function() {
+            document.getElementById('avg-score').textContent = '0%';
+            document.getElementById('pass-rate').textContent = '0%';
+            document.getElementById('fail-rate').textContent = '0%';
+        },
+
+        updatePerformanceMetrics: function(performanceData) {
+            document.getElementById('avg-score').textContent = (performanceData.avg_score || 0) + '%';
+            document.getElementById('pass-rate').textContent = (performanceData.pass_rate || 0) + '%';
+            document.getElementById('fail-rate').textContent = (performanceData.fail_rate || 0) + '%';
+            
+            // Add total attempts info
+            const avgScoreElement = document.getElementById('avg-score');
+            const passRateElement = document.getElementById('pass-rate');
+            const failRateElement = document.getElementById('fail-rate');
+            
+            if (performanceData.total_attempts > 0) {
+                avgScoreElement.title = `Based on ${performanceData.total_attempts} quiz attempts`;
+                passRateElement.title = `${performanceData.passed_attempts} out of ${performanceData.total_attempts} attempts passed`;
+                failRateElement.title = `${performanceData.failed_attempts} out of ${performanceData.total_attempts} attempts failed`;
+            }
+        },
+
+        updatePerformanceTrends: function(trendsData) {
+            if (!trendsData || trendsData.length === 0) {
+                return;
+            }
+
+            const canvas = document.getElementById('performance-trends-chart');
+            if (!canvas) {
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = 100;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw trend line for average scores
+            const maxScore = Math.max(...trendsData.map(d => d.avg_score || 0), 100);
+            const xStep = width / (trendsData.length - 1);
+            
+            ctx.strokeStyle = '#10B981';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            trendsData.forEach((data, index) => {
+                const x = index * xStep;
+                const y = height - ((data.avg_score || 0) / maxScore) * height;
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+            
+            // Add labels
+            ctx.fillStyle = '#6B7280';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Performance Trend (30 days)', width / 2, height - 5);
+        },
+        },
+
+        createSimpleLineChart: function(canvas, data, dataKey, title) {
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = 200;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            if (!data || data.length === 0) {
+                ctx.fillStyle = '#9CA3AF';
+                ctx.font = '14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('No data available', width / 2, height / 2);
+                return;
+            }
+
+            // Simple line chart implementation
+            const maxValue = Math.max(...data.map(d => d[dataKey] || 0));
+            const padding = 40;
+            const chartWidth = width - (padding * 2);
+            const chartHeight = height - (padding * 2);
+
+            // Draw grid lines
+            ctx.strokeStyle = '#E5E7EB';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (i * chartHeight / 5);
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            // Draw data line
+            ctx.strokeStyle = '#3C50E0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            data.forEach((point, index) => {
+                const x = padding + (index * chartWidth / (data.length - 1));
+                const y = padding + chartHeight - ((point[dataKey] || 0) / maxValue * chartHeight);
+                
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            
+            ctx.stroke();
+        },
+
+        createSimpleBarChart: function(canvas, data, dataKey, title) {
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = 200;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            if (!data || data.length === 0) {
+                ctx.fillStyle = '#9CA3AF';
+                ctx.font = '14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('No data available', width / 2, height / 2);
+                return;
+            }
+
+            const maxValue = Math.max(...data.map(d => d[dataKey] || 0)) || 1;
+            const padding = 40;
+            const chartWidth = width - (padding * 2);
+            const chartHeight = height - (padding * 2);
+            const barWidth = chartWidth / data.length * 0.8; // 80% width for bars
+            const barSpacing = chartWidth / data.length * 0.2; // 20% spacing
+
+            // Draw grid lines
+            ctx.strokeStyle = '#E5E7EB';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (i * chartHeight / 5);
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(width - padding, y);
+                ctx.stroke();
+            }
+
+            // Draw bars
+            ctx.fillStyle = '#3C50E0';
+            data.forEach((point, index) => {
+                const value = point[dataKey] || 0;
+                const barHeight = (value / maxValue) * chartHeight;
+                const x = padding + (index * chartWidth / data.length) + (barSpacing / 2);
+                const y = padding + chartHeight - barHeight;
+                
+                // Create gradient for bars
+                const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
+                gradient.addColorStop(0, '#3C50E0');
+                gradient.addColorStop(1, '#6B73FF');
+                ctx.fillStyle = gradient;
+                
+                ctx.fillRect(x, y, barWidth, barHeight);
+                
+                // Add value labels on top of bars
+                if (value > 0) {
+                    ctx.fillStyle = '#374151';
+                    ctx.font = '12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(value.toString(), x + barWidth / 2, y - 5);
+                }
+            });
+        },
+
+        createCompletionChart: function(canvas, summary) {
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = 200;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            // Simple completion rate bar
+            const completionRate = summary.avg_completion_rate || 0;
+            const barHeight = 30;
+            const barY = (height - barHeight) / 2;
+            
+            // Background bar
+            ctx.fillStyle = '#E5E7EB';
+            ctx.fillRect(40, barY, width - 80, barHeight);
+            
+            // Completion bar
+            ctx.fillStyle = '#10B981';
+            ctx.fillRect(40, barY, (width - 80) * (completionRate / 100), barHeight);
+            
+            // Text
+            ctx.fillStyle = '#1F2937';
+            ctx.font = '16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${completionRate}% Average Completion Rate`, width / 2, barY - 10);
+        },
+
+        updateActivityHeatmap: function(heatmapData) {
+            const container = document.getElementById('activity-heatmap');
+            if (!container) {
+                console.error('Heatmap container not found');
+                return;
+            }
+
+            // Clear loading state
+            container.innerHTML = '';
+
+            // Only proceed if we have real heatmap data
+            if (!heatmapData || !heatmapData.length) {
+                console.log('No heatmap data available');
+                container.innerHTML = '<div class="heatmap-placeholder">No activity data available</div>';
+                return;
+            }
+
+            console.log('Creating heatmap with data:', heatmapData.length, 'data points');
+            this.createHeatmapGrid(container, heatmapData);
+        },
+
+        createHeatmapGrid: function(container, data) {
+            // Safety check for data
+            if (!data || !Array.isArray(data)) {
+                data = [];
+            }
+            
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const maxActivity = data.length > 0 ? Math.max(...data.map(d => d.activity)) : 0;
+            
+            console.log('Max activity:', maxActivity);
+            
+            // Create grid structure
+            const grid = document.createElement('div');
+            grid.className = 'heatmap-grid';
+            
+            // Create day labels header
+            const dayLabels = document.createElement('div');
+            dayLabels.className = 'heatmap-days';
+            days.forEach(day => {
+                const dayLabel = document.createElement('div');
+                dayLabel.className = 'heatmap-day-label';
+                dayLabel.textContent = day;
+                dayLabels.appendChild(dayLabel);
+            });
+            grid.appendChild(dayLabels);
+            
+            // Create hour rows
+            for (let hour = 0; hour < 24; hour++) {
+                const row = document.createElement('div');
+                row.className = 'heatmap-row';
+                
+                // Hour label
+                const hourLabel = document.createElement('div');
+                hourLabel.className = 'heatmap-hour-label';
+                if (hour === 0) {
+                    hourLabel.textContent = '12 AM';
+                } else if (hour < 12) {
+                    hourLabel.textContent = hour + ' AM';
+                } else if (hour === 12) {
+                    hourLabel.textContent = '12 PM';
+                } else {
+                    hourLabel.textContent = (hour - 12) + ' PM';
+                }
+                row.appendChild(hourLabel);
+                
+                // Cells for each day of this hour
+                const cells = document.createElement('div');
+                cells.className = 'heatmap-cells';
+                
+                for (let day = 0; day < 7; day++) {
+                    const dataPoint = data.find(d => d.hour === hour && d.day === day);
+                    const activity = dataPoint ? dataPoint.activity : 0;
+                    
+                    const cell = document.createElement('div');
+                    cell.className = 'heatmap-cell';
+                    
+                    // Calculate intensity level (0-5)
+                    let level = 0;
+                    if (maxActivity > 0 && activity > 0) {
+                        level = Math.min(5, Math.ceil((activity / maxActivity) * 5));
+                    }
+                    
+                    cell.setAttribute('data-level', level);
+                    cell.setAttribute('data-activity', activity);
+                    cell.setAttribute('data-day', days[day]);
+                    cell.setAttribute('data-hour', hourLabel.textContent);
+                    
+                    // Add hover events for tooltip
+                    const self = this;
+                    cell.addEventListener('mouseenter', function(e) { self.showHeatmapTooltip(e); });
+                    cell.addEventListener('mouseleave', function() { self.hideHeatmapTooltip(); });
+                    
+                    cells.appendChild(cell);
+                }
+                
+                row.appendChild(cells);
+                grid.appendChild(row);
+            }
+            
+            container.appendChild(grid);
+            console.log('Heatmap grid created successfully');
+        },
+
+        showHeatmapTooltip: function(event) {
+            const tooltip = document.getElementById('heatmap-tooltip');
+            if (!tooltip) return;
+            
+            const cell = event.target;
+            const activity = cell.getAttribute('data-activity');
+            const day = cell.getAttribute('data-day');
+            const hour = cell.getAttribute('data-hour');
+            
+            tooltip.innerHTML = `
+                <strong>${day} ${hour}</strong><br>
+                ${activity} activities
+            `;
+            
+            const rect = cell.getBoundingClientRect();
+            const containerRect = tooltip.parentElement.getBoundingClientRect();
+            
+            tooltip.style.left = (rect.left - containerRect.left + rect.width / 2) + 'px';
+            tooltip.style.top = (rect.top - containerRect.top - tooltip.offsetHeight - 5) + 'px';
+            tooltip.classList.add('visible');
+        },
+
+        hideHeatmapTooltip: function() {
+            const tooltip = document.getElementById('heatmap-tooltip');
+            if (tooltip) {
+                tooltip.classList.remove('visible');
+            }
+        },
+
+        updateRecentActivities: function(activities) {
+            const activitiesContainer = document.getElementById('recent-activities');
+            if (!activitiesContainer) return;
+
+            if (!activities || activities.length === 0) {
+                activitiesContainer.innerHTML = '<div class="no-activities"><p>No recent activities</p></div>';
+                return;
+            }
+
+            // Group activities by date and user
+            const groupedActivities = this.groupActivitiesByUser(activities.slice(0, 20));
+
+            activitiesContainer.innerHTML = groupedActivities.map(userGroup => {
+                const activities = userGroup.activities.map(activity => `
+                    <div class="activity-entry">
+                        <div class="activity-type">${activity.activity_type}</div>
+                        <div class="activity-details">
+                            <span class="activity-title">${activity.title}</span>
+                            <span class="course-name">Course - ${activity.course_name}</span>
+                        </div>
+                        <div class="activity-status ${activity.status.toLowerCase()}">${activity.status}</div>
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="learner-activity-group">
+                        <div class="learner-header">
+                            <div class="learner-info">
+                                <div class="learner-date">${userGroup.date}</div>
+                                <div class="learner-name">${userGroup.user_name}</div>
+                                <button class="expand-toggle" onclick="this.parentElement.parentElement.parentElement.classList.toggle('expanded')">
+                                    <span class="toggle-icon">▼</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="learner-activities">
+                            ${activities}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        },
+
+        loadMoreActivities: function() {
+            // Get current activity period
+            const activityPeriod = document.getElementById('activity-period')?.value || '30d';
+            
+            // Increase the limit to show more activities
+            const currentLimit = this.currentActivityLimit || 20;
+            const newLimit = currentLimit + 20;
+            
+            // Show loading state
+            const button = document.getElementById('view-more-activities');
+            if (button) {
+                button.textContent = 'Loading...';
+                button.disabled = true;
+            }
+
+            // Make API call for more activities
+            fetch(`${lerAdmin.restUrl}dashboard-realtime?include_historical=true&activity_period=${activityPeriod}&activity_limit=${newLimit}`, {
+                headers: { 'X-WP-Nonce': lerAdmin.nonce }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data.recent_activities) {
+                    this.currentActivityLimit = newLimit;
+                    this.updateRecentActivities(data.data.recent_activities);
+                    
+                    // Hide button if we've loaded all available activities
+                    if (data.data.recent_activities.length < newLimit) {
+                        button.style.display = 'none';
+                    } else {
+                        button.textContent = 'View More';
+                        button.disabled = false;
+                    }
+                } else {
+                    button.textContent = 'No more activities';
+                    button.disabled = true;
+                }
+            })
+            .catch(error => {
+                console.error('Error loading more activities:', error);
+                button.textContent = 'Error loading';
+                button.disabled = true;
+            });
+        },
+
+        groupActivitiesByUser: function(activities) {
+            const grouped = {};
+            
+            activities.forEach(activity => {
+                const key = `${activity.user_id}_${activity.date}`;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        user_id: activity.user_id,
+                        user_name: activity.user_name || 'Unknown User',
+                        date: activity.formatted_date || activity.date,
+                        activities: []
+                    };
+                }
+                grouped[key].activities.push(activity);
+            });
+
+            return Object.values(grouped);
+        },
+
+        updateTopPerformers: function(performers) {
+            const performersContainer = document.getElementById('top-performers');
+            if (!performersContainer) return;
+
+            if (performers.length === 0) {
+                performersContainer.innerHTML = '<p class="text-center text-gray-500">No performance data available</p>';
+                return;
+            }
+
+            performersContainer.innerHTML = performers.slice(0, 5).map((performer, index) => `
+                <div class="performer-item">
+                    <div class="performer-rank">#${index + 1}</div>
+                    <div class="performer-info">
+                        <div class="performer-name">${performer.name}</div>
+                        <div class="performer-stats">
+                            ${performer.completed_courses} courses completed • ${performer.avg_quiz_score}% avg score
+                        </div>
+                    </div>
+                    <div class="performer-score">${performer.performance_score}</div>
+                </div>
+            `).join('');
+        },
+
+        updateSystemHealth: function(health) {
+            const healthContainer = document.getElementById('system-health');
+            if (!healthContainer) return;
+
+            const statusColor = health.overall_status === 'healthy' ? 'green' : 
+                               health.overall_status === 'warning' ? 'yellow' : 'red';
+
+            healthContainer.innerHTML = `
+                <div class="health-status ${statusColor}">
+                    <div class="health-indicator"></div>
+                    <span>System ${health.overall_status}</span>
+                </div>
+                <div class="health-details">
+                    <div class="health-item">Database: ${health.database_status}</div>
+                    <div class="health-item">LearnDash: ${health.learndash_status}</div>
+                    <div class="health-item">Last Activity: ${health.data_freshness}</div>
+                </div>
+            `;
+        },
+
+        updateActivityTrends: function(trends) {
+            // This would integrate with a charting library like Chart.js
+            console.log('Activity trends data:', trends);
+            
+            // For now, show a summary
+            const trendsContainer = document.getElementById('activity-trends-summary');
+            if (trendsContainer && trends.length > 0) {
+                const totalActivities = trends.reduce((sum, day) => sum + day.total_activities, 0);
+                const avgDaily = Math.round(totalActivities / trends.length);
+                
+                trendsContainer.innerHTML = `
+                    <div class="trend-stat">
+                        <span class="trend-value">${totalActivities}</span>
+                        <span class="trend-label">Total Activities (30 days)</span>
+                    </div>
+                    <div class="trend-stat">
+                        <span class="trend-value">${avgDaily}</span>
+                        <span class="trend-label">Average Daily</span>
+                    </div>
+                `;
+            }
+        },
+
+        addRealtimeIndicators: function() {
+            document.querySelectorAll('.ler-kpi-card').forEach(card => {
+                if (!card.querySelector('.realtime-indicator')) {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'realtime-indicator';
+                    indicator.innerHTML = '<div class="realtime-pulse"></div> Live';
+                    card.appendChild(indicator);
+                }
+            });
+        },
+
+        showDataFreshness: function(timestamp, queryTime) {
+            const freshnessContainer = document.getElementById('data-freshness');
+            if (freshnessContainer) {
+                const formattedTime = new Date(timestamp).toLocaleString();
+                freshnessContainer.innerHTML = `
+                    <span class="freshness-indicator">
+                        🟢 Real-time data (Updated: ${formattedTime}, Query: ${queryTime})
+                    </span>
+                `;
+            }
+        },
+
+        showLoading: function() {
+            document.body.classList.add('ler-loading');
+        },
+
+        hideLoading: function() {
+            document.body.classList.remove('ler-loading');
+        },
+
+        showError: function(message) {
+            // Simple error display - could be enhanced with a proper notification system
+            console.error('Dashboard Error:', message);
+            
+            const errorContainer = document.getElementById('dashboard-errors');
+            if (errorContainer) {
+                errorContainer.innerHTML = `<div class="error-message">${message}</div>`;
+                setTimeout(() => {
+                    errorContainer.innerHTML = '';
+                }, 5000);
+            }
+        },
+
+        initializeActivityControls: function() {
+            // Search functionality
+            const searchInput = document.getElementById('activity-search');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    this.filterActivities(e.target.value);
+                });
+            }
+
+            // Period filter
+            const periodSelect = document.getElementById('activity-period');
+            if (periodSelect) {
+                periodSelect.addEventListener('change', (e) => {
+                    this.loadActivitiesForPeriod(e.target.value);
+                });
+            }
+
+            // View more button
+            const viewMoreBtn = document.getElementById('view-more-activities');
+            if (viewMoreBtn) {
+                viewMoreBtn.addEventListener('click', () => {
+                    this.loadMoreActivities();
+                });
+            }
+
+            // Completion rates pagination
+            const completionPrevBtn = document.getElementById('completion-prev');
+            if (completionPrevBtn) {
+                completionPrevBtn.addEventListener('click', () => {
+                    if (this.currentCompletionPage > 1) {
+                        this.currentCompletionPage--;
+                        this.renderCompletionPage();
+                    }
+                });
+            }
+
+            const completionNextBtn = document.getElementById('completion-next');
+            if (completionNextBtn) {
+                completionNextBtn.addEventListener('click', () => {
+                    const totalPages = Math.ceil(this.currentCompletionData.length / this.completionItemsPerPage);
+                    if (this.currentCompletionPage < totalPages) {
+                        this.currentCompletionPage++;
+                        this.renderCompletionPage();
+                    }
+                });
+            }
+        },
+
+        filterActivities: function(searchTerm) {
+            const activityGroups = document.querySelectorAll('.learner-activity-group');
+            activityGroups.forEach(group => {
+                const learnerName = group.querySelector('.learner-name').textContent.toLowerCase();
+                const activities = group.querySelectorAll('.activity-title');
+                let hasMatch = false;
+
+                if (learnerName.includes(searchTerm.toLowerCase())) {
+                    hasMatch = true;
+                } else {
+                    activities.forEach(activity => {
+                        if (activity.textContent.toLowerCase().includes(searchTerm.toLowerCase())) {
+                            hasMatch = true;
+                        }
+                    });
+                }
+
+                group.style.display = hasMatch ? 'block' : 'none';
+            });
+        },
+
+        loadActivitiesForPeriod: function(period) {
+            // This would make an API call to get activities for the selected period
+            console.log('Loading activities for period:', period);
+            // For now, just reload the dashboard data with the new period
+            this.loadDashboardData();
+        }
+    };
+
+    // Initialize dashboard
+    DashboardPage.init();
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+        if (DashboardPage.refreshInterval) {
+            clearInterval(DashboardPage.refreshInterval);
+        }
+    
+    // Make globally accessible
+    window.DashboardPage = DashboardPage;
+});
+</script>
