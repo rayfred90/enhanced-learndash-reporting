@@ -1,0 +1,377 @@
+/**
+ * Completion Charts Component
+ * Clean, modern CSS for course completion lists - matches the redesigned layout exactly
+ */
+
+/* Course Completion List Container */
+.ler-completion-list {
+  max-height: none !important;
+  overflow-y: visible !important;
+  background: #ffffff !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+/* Individual Completion Item */
+.ler-completion-item,
+.ler-chart-card .ler-completion-item,
+#course-completion-rates .ler-completion-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 1rem 1.5rem !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  transition: background-color 0.15s ease !important;
+  background: #ffffff !important;
+  margin: 0 !important;
+  min-height: 5px !important;
+}
+
+.ler-completion-item:hover,
+.ler-chart-card .ler-completion-item:hover,
+#course-completion-rates .ler-completion-item:hover {
+  background-color: #f9fafb !important;
+}
+
+.ler-completion-item:last-child,
+.ler-chart-card .ler-completion-item:last-child,
+#course-completion-rates .ler-completion-item:last-child {
+  border-bottom: 1px solid #e5e7eb !important;
+}
+
+/* Ranking Number */
+.ler-completion-rank,
+.ler-chart-card .ler-completion-rank,
+#course-completion-rates .ler-completion-rank {
+  font-weight: 600 !important;
+  color: #6b7280 !important;
+  min-width: 28px !important;
+  font-size: 0.875rem !important;
+  margin-right: 1.5rem !important;
+  flex-shrink: 0 !important;
+  text-align: left !important;
+}
+
+/* Course Title Container - No progress bar needed to match screenshot */
+.ler-completion-course,
+.ler-chart-card .ler-completion-course,
+#course-completion-rates .ler-completion-course {
+  flex: 1 !important;
+  margin-right: 1.5rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+.ler-completion-course .ler-course-title,
+.ler-chart-card .ler-completion-course .ler-course-title,
+#course-completion-rates .ler-completion-course .ler-course-title {
+  font-size: 0.875rem !important;
+  color: #374151 !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* Hide Progress Bar Container - Not needed for screenshot layout */
+.ler-progress-container,
+.ler-chart-card .ler-progress-container,
+#course-completion-rates .ler-progress-container {
+  display: none !important;
+}
+
+/* Progress Bar Fill - Hidden */
+.ler-progress-bar,
+.ler-chart-card .ler-progress-bar,
+#course-completion-rates .ler-progress-bar {
+  display: none !important;
+}
+
+/* Progress Load Animation */
+@keyframes progressLoad {
+  0% {
+    width: 0% !important;
+    opacity: 0.7 !important;
+  }
+  100% {
+    opacity: 1 !important;
+  }
+}
+
+/* Progress Bar Colors - Keep for potential future use */
+.ler-progress-bar.ler-rate-high,
+.ler-chart-card .ler-progress-bar.ler-rate-high,
+#course-completion-rates .ler-progress-bar.ler-rate-high {
+  background-color: #10b981 !important; /* Green for 75%+ */
+}
+
+.ler-progress-bar.ler-rate-medium,
+.ler-chart-card .ler-progress-bar.ler-rate-medium,
+#course-completion-rates .ler-progress-bar.ler-rate-medium {
+  background-color: #f59e0b !important; /* Orange for 40-74% */
+}
+
+.ler-progress-bar.ler-rate-low,
+.ler-chart-card .ler-progress-bar.ler-rate-low,
+#course-completion-rates .ler-progress-bar.ler-rate-low {
+  background-color: #ef4444 !important; /* Red for <40% */
+}
+
+/* Completion Rate Badge - Rounded green pills like in screenshot */
+.ler-completion-rate,
+.ler-chart-card .ler-completion-rate,
+#course-completion-rates .ler-completion-rate {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  padding: 0.375rem 0.75rem !important;
+  border-radius: 9999px !important;
+  text-align: center !important;
+  min-width: 54px !important;
+  display: inline-block !important;
+  border: none !important;
+  text-decoration: none !important;
+  flex-shrink: 0 !important;
+}
+@keyframes progressLoad {
+  0% {
+    width: 0% !important;
+    opacity: 0.7 !important;
+  }
+  100% {
+    opacity: 1 !important;
+  }
+}
+
+/* Progress Bar Colors */
+.ler-progress-bar.ler-rate-high,
+.ler-chart-card .ler-progress-bar.ler-rate-high,
+#course-completion-rates .ler-progress-bar.ler-rate-high {
+  background-color: #10b981 !important; /* Green for 75%+ */
+}
+
+.ler-progress-bar.ler-rate-medium,
+.ler-chart-card .ler-progress-bar.ler-rate-medium,
+#course-completion-rates .ler-progress-bar.ler-rate-medium {
+  background-color: #f59e0b !important; /* Orange for 40-74% */
+}
+
+.ler-progress-bar.ler-rate-low,
+.ler-chart-card .ler-progress-bar.ler-rate-low,
+#course-completion-rates .ler-progress-bar.ler-rate-low {
+  background-color: #ef4444 !important; /* Red for <40% */
+}
+
+/* Completion Rate Badge - Now as a rounded percentage display */
+.ler-completion-rate,
+.ler-chart-card .ler-completion-rate,
+#course-completion-rates .ler-completion-rate {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  padding: 0.375rem 0.75rem !important;
+  border-radius: 9999px !important;
+  text-align: center !important;
+  min-width: 60px !important;
+  display: inline-block !important;
+  border: none !important;
+  text-decoration: none !important;
+  flex-shrink: 0 !important;
+}
+
+/* All completion rate badges are green like in the screenshot */
+.ler-completion-rate.ler-rate-high,
+.ler-chart-card .ler-completion-rate.ler-rate-high,
+#course-completion-rates .ler-completion-rate.ler-rate-high,
+.ler-completion-rate.ler-rate-medium,
+.ler-chart-card .ler-completion-rate.ler-rate-medium,
+#course-completion-rates .ler-completion-rate.ler-rate-medium,
+.ler-completion-rate.ler-rate-low,
+.ler-chart-card .ler-completion-rate.ler-rate-low,
+#course-completion-rates .ler-completion-rate.ler-rate-low {
+  background-color: #10b981 !important; /* All green like in screenshot */
+  color: #ffffff !important;
+}
+
+/* Pagination - Centered below the list */
+.ler-completion-pagination {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  padding: 1.5rem 1.5rem !important;
+  border-top: 1px solid #e5e7eb !important;
+  background-color: #ffffff !important;
+  margin-top: 0 !important;
+  width: 100% !important;
+}
+
+.ler-completion-pagination .ler-btn {
+  background-color: #6366f1 !important;
+  color: #ffffff !important;
+  border: none !important;
+  padding: 0.5rem 1rem !important;
+  border-radius: 6px !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease !important;
+  min-width: 80px !important;
+}
+
+.ler-completion-pagination .ler-btn:hover:not(:disabled) {
+  background-color: #4f46e5 !important;
+}
+
+.ler-completion-pagination .ler-btn:disabled {
+  background-color: #d1d5db !important;
+  cursor: not-allowed !important;
+  opacity: 0.6 !important;
+}
+
+.ler-completion-pagination .ler-page-info {
+  font-size: 0.875rem !important;
+  color: #6b7280 !important;
+  font-weight: 500 !important;
+  margin: 0 0.5rem !important;
+}
+
+/* Loading State */
+.ler-completion-loading {
+  opacity: 0.6;
+  animation: pulse 2s infinite;
+}
+
+/* Error State */
+.ler-completion-error {
+  background-color: #fef2f2;
+  border-left: 4px solid #ef4444;
+}
+
+/* Pagination */
+.ler-completion-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-top: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+}
+
+/* Animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Additional overrides to ensure our styles take precedence */
+.ler-chart-card .ler-completion-list,
+.ler-chart-content .ler-completion-list,
+#course-completion-rates {
+  max-height: none !important;
+  overflow-y: visible !important;
+  background: #ffffff !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  min-height: auto !important;
+}
+
+/* Force our layout for course completion items */
+.ler-chart-card .ler-completion-item,
+.ler-chart-content .ler-completion-item,
+#course-completion-rates .ler-completion-item,
+div.ler-completion-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 1rem 1.5rem !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  transition: background-color 0.15s ease !important;
+  background: #ffffff !important;
+  margin: 0 !important;
+  min-height: 5px !important;
+}
+
+/* Force completion rate styling */
+.ler-chart-card .ler-completion-rate,
+.ler-chart-content .ler-completion-rate,
+#course-completion-rates .ler-completion-rate,
+div.ler-completion-rate {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  padding: 0.375rem 0.75rem !important;
+  border-radius: 9999px !important;
+  text-align: center !important;
+  min-width: 54px !important;
+  display: inline-block !important;
+  border: none !important;
+  text-decoration: none !important;
+  flex-shrink: 0 !important;
+}
+
+/* High specificity overrides to force pagination to center */
+.ler-chart-card .ler-chart-content .ler-completion-pagination,
+.ler-chart-content .ler-completion-pagination,
+div.ler-chart-content div.ler-completion-pagination {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  padding: 1.5rem !important;
+  border-top: 1px solid #e5e7eb !important;
+  background-color: #ffffff !important;
+  margin: 0 !important;
+  width: 100% !important;
+  position: relative !important;
+  float: none !important;
+  clear: both !important;
+  text-align: center !important;
+}
+
+/* Override the parent ler-chart-content for completion charts specifically */
+.ler-chart-card .ler-chart-content:has(#course-completion-rates),
+.ler-chart-content:has(#course-completion-rates) {
+  display: block !important;
+  align-items: initial !important;
+  justify-content: initial !important;
+  padding: 0 !important;
+  min-height: auto !important;
+}
+
+/* Fallback for browsers that don't support :has() */
+#course-completion-rates {
+  display: block !important;
+  width: 100% !important;
+}
+
+#course-completion-rates + .ler-completion-pagination {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+/* Force the parent container to display block when it contains completion rates */
+.ler-chart-content:has(#course-completion-rates) {
+  display: block !important;
+}
+
+/* Ensure completion list container is properly structured */
+.ler-chart-content .ler-completion-list {
+  display: block !important;
+  width: 100% !important;
+}

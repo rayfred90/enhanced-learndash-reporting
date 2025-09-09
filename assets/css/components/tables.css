@@ -1,0 +1,513 @@
+/* Tables Component Styles */
+
+/* Basic Table Styles */
+.ler-learners-table {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.ler-learners-table h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ler-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.ler-table thead {
+  background: #f8fafc;
+}
+
+.ler-table th,
+.ler-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ler-table th {
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ler-table td {
+  color: #1f2937;
+  font-size: 0.875rem;
+}
+
+.ler-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* Grid Table Rows */
+.ler-table-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid #f3f4f6;
+  align-items: center;
+}
+
+.ler-table-row:last-child {
+  border-bottom: none;
+}
+
+/* Learner Info Styles */
+.ler-learner-info {
+  display: flex;
+  align-items: center;
+}
+
+.ler-learner-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--ler-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-right: 0.75rem;
+}
+
+.ler-learner-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #1f2937;
+  margin: 0;
+}
+
+.ler-learner-email {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+.ler-learner-status,
+.ler-learner-progress,
+.ler-learner-activity {
+  font-size: 0.875rem;
+  color: #1f2937;
+}
+
+/* Table Container and Pagination */
+.table-container {
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.table-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.table-info {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.table-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.pagination-info {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.page-info {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+/* Table Responsive Design */
+@media (max-width: 768px) {
+  .ler-table-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .ler-table th,
+  .ler-table td {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .ler-learner-avatar {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.75rem;
+    margin-right: 0.5rem;
+  }
+
+  .ler-learner-name {
+    font-size: 0.8rem;
+  }
+
+  .ler-learner-email {
+    font-size: 0.7rem;
+  }
+
+  .table-pagination {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+}
+
+/* Dark Mode Support */
+.ler-app.dark .ler-learners-table {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-learners-table h3 {
+  color: #f3f4f6;
+}
+
+.ler-app.dark .ler-table {
+  background: var(--ler-boxdark);
+}
+
+.ler-app.dark .ler-table thead {
+  background: var(--ler-boxdark-2);
+}
+
+.ler-app.dark .ler-table th,
+.ler-app.dark .ler-table td {
+  border-bottom-color: var(--ler-strokedark);
+  color: #f3f4f6;
+}
+
+.ler-app.dark .ler-table tbody tr:hover {
+  background: var(--ler-boxdark-2);
+}
+
+.ler-app.dark .ler-learner-name {
+  color: #f3f4f6;
+}
+
+.ler-table th.sortable:hover {
+  background: #e5e7eb;
+}
+
+.ler-table th.sortable::after {
+  content: '↕';
+  position: absolute;
+  right: var(--ler-space-3);
+  opacity: 0.5;
+  font-size: var(--ler-font-size-xs);
+}
+
+.ler-table th.sort-asc::after {
+  content: '↑';
+  opacity: 1;
+  color: var(--ler-primary);
+}
+
+.ler-table th.sort-desc::after {
+  content: '↓';
+  opacity: 1;
+  color: var(--ler-primary);
+}
+
+/* Table Cell Types */
+.ler-table .ler-cell-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ler-table .ler-cell-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ler-space-1) var(--ler-space-2);
+  border-radius: var(--ler-radius-full);
+  font-size: var(--ler-font-size-xs);
+  font-weight: 500;
+}
+
+.ler-cell-badge.success {
+  background: var(--ler-success-light);
+  color: var(--ler-success);
+}
+
+.ler-cell-badge.warning {
+  background: var(--ler-warning-light);
+  color: var(--ler-warning);
+}
+
+.ler-cell-badge.danger {
+  background: var(--ler-danger-light);
+  color: var(--ler-danger);
+}
+
+.ler-cell-badge.info {
+  background: var(--ler-info-light);
+  color: var(--ler-info);
+}
+
+.ler-cell-badge.primary {
+  background: var(--ler-primary-light);
+  color: var(--ler-primary);
+}
+
+/* Progress Bars in Tables */
+.ler-table .ler-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--ler-space-2);
+}
+
+.ler-progress-bar {
+  flex: 1;
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: var(--ler-radius-full);
+  overflow: hidden;
+}
+
+.ler-progress-fill {
+  height: 100%;
+  background: var(--ler-success);
+  border-radius: var(--ler-radius-full);
+  transition: width 0.3s ease;
+}
+
+.ler-progress-fill.low { background: var(--ler-danger); }
+.ler-progress-fill.medium { background: var(--ler-warning); }
+.ler-progress-fill.high { background: var(--ler-success); }
+
+.ler-progress-text {
+  font-size: var(--ler-font-size-xs);
+  font-weight: 500;
+  color: #374151;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* Table Actions */
+.ler-table-actions {
+  display: flex;
+  gap: var(--ler-space-1);
+}
+
+.ler-table-action {
+  padding: var(--ler-space-1);
+  border: none;
+  background: none;
+  border-radius: var(--ler-radius);
+  cursor: pointer;
+  color: var(--ler-body);
+  transition: var(--ler-transition);
+  font-size: var(--ler-font-size-sm);
+}
+
+.ler-table-action:hover {
+  background: var(--ler-whiten);
+  color: var(--ler-primary);
+}
+
+/* Pagination */
+.ler-table-pagination {
+  display: flex;
+  justify-content: between;
+  align-items: center;
+  padding: var(--ler-space-4) var(--ler-space-6);
+  border-top: 1px solid #e5e7eb;
+  background: var(--ler-whiten);
+}
+
+.ler-pagination-info {
+  font-size: var(--ler-font-size-sm);
+  color: var(--ler-body);
+}
+
+.ler-pagination-controls {
+  display: flex;
+  gap: var(--ler-space-2);
+}
+
+.ler-pagination-btn {
+  padding: var(--ler-space-2) var(--ler-space-3);
+  border: 1px solid #d1d5db;
+  background: white;
+  border-radius: var(--ler-radius);
+  cursor: pointer;
+  font-size: var(--ler-font-size-sm);
+  color: #374151;
+  transition: var(--ler-transition);
+}
+
+.ler-pagination-btn:hover:not(:disabled) {
+  background: var(--ler-whiten);
+  border-color: var(--ler-primary);
+  color: var(--ler-primary);
+}
+
+.ler-pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ler-pagination-btn.active {
+  background: var(--ler-primary);
+  border-color: var(--ler-primary);
+  color: white;
+}
+
+/* Table Search/Filter */
+.ler-table-header {
+  padding: var(--ler-space-4) var(--ler-space-6);
+  border-bottom: 1px solid #e5e7eb;
+  background: white;
+}
+
+.ler-table-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ler-space-4);
+}
+
+.ler-table-title {
+  margin: 0;
+  font-size: var(--ler-font-size-lg);
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ler-table-controls {
+  display: flex;
+  gap: var(--ler-space-3);
+  align-items: center;
+}
+
+.ler-table-search {
+  position: relative;
+}
+
+.ler-table-search input {
+  padding: var(--ler-space-2) var(--ler-space-8) var(--ler-space-2) var(--ler-space-3);
+  border: 1px solid #d1d5db;
+  border-radius: var(--ler-radius);
+  font-size: var(--ler-font-size-sm);
+  width: 250px;
+}
+
+.ler-table-search-icon {
+  position: absolute;
+  right: var(--ler-space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ler-body);
+  font-size: var(--ler-font-size-sm);
+}
+
+/* Empty State */
+.ler-table-empty {
+  text-align: center;
+  padding: var(--ler-space-12) var(--ler-space-6);
+  color: var(--ler-body);
+}
+
+.ler-table-empty-icon {
+  font-size: 3rem;
+  margin-bottom: var(--ler-space-4);
+  opacity: 0.5;
+}
+
+.ler-table-empty-title {
+  font-size: var(--ler-font-size-lg);
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: var(--ler-space-2);
+}
+
+.ler-table-empty-description {
+  font-size: var(--ler-font-size-sm);
+  color: var(--ler-body);
+}
+
+/* Responsive Tables */
+@media (max-width: 1024px) {
+  .ler-table-search input {
+    width: 200px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ler-table-container {
+    overflow-x: auto;
+  }
+  
+  .ler-table {
+    min-width: 600px;
+  }
+  
+  .ler-table th,
+  .ler-table td {
+    padding: var(--ler-space-3) var(--ler-space-4);
+  }
+  
+  .ler-table-header {
+    padding: var(--ler-space-3) var(--ler-space-4);
+  }
+  
+  .ler-table-header-content {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .ler-table-controls {
+    justify-content: space-between;
+  }
+  
+  .ler-table-search input {
+    width: 100%;
+  }
+  
+  .ler-table-pagination {
+    padding: var(--ler-space-3) var(--ler-space-4);
+    flex-direction: column;
+    gap: var(--ler-space-3);
+  }
+}
+
+@media (max-width: 480px) {
+  .ler-table {
+    min-width: 500px;
+  }
+  
+  .ler-pagination-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,563 @@
+/**
+ * LearnDash Enhanced Reporting - Dark Mode Theme
+ * Dark theme overrides for all components
+ */
+
+.ler-app.dark {
+  background-color: var(--ler-boxdark-2);
+  color: #e5e7eb;
+}
+
+/* Dark Mode Variables Override */
+.ler-app.dark {
+  --ler-body: #9ca3af;
+  --ler-whiten: #374151;
+  --ler-whiter: var(--ler-boxdark-2);
+}
+
+/* Base Elements Dark */
+.ler-app.dark h1,
+.ler-app.dark h2,
+.ler-app.dark h3,
+.ler-app.dark h4,
+.ler-app.dark h5,
+.ler-app.dark h6 {
+  color: #f9fafb;
+}
+
+.ler-app.dark p {
+  color: #d1d5db;
+}
+
+.ler-app.dark a {
+  color: #60a5fa;
+}
+
+.ler-app.dark a:hover {
+  color: #93c5fd;
+}
+
+/* Header Dark */
+.ler-app.dark .ler-header {
+  background: var(--ler-boxdark);
+  border-bottom-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-header-title {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-theme-toggle {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-theme-toggle:hover {
+  background: var(--ler-strokedark);
+  color: #60a5fa;
+}
+
+.ler-app.dark .ler-refresh-btn {
+  border-color: var(--ler-strokedark);
+  color: #d1d5db;
+  background: var(--ler-boxdark);
+}
+
+.ler-app.dark .ler-refresh-btn:hover {
+  background: var(--ler-strokedark);
+  border-color: #60a5fa;
+  color: #60a5fa;
+}
+
+.ler-app.dark .ler-last-updated {
+  color: #9ca3af;
+}
+
+/* Navigation Dark */
+.ler-app.dark .ler-navigation {
+  background: var(--ler-boxdark);
+  border-bottom-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-nav-tab {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-nav-tab:hover {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.1);
+}
+
+.ler-app.dark .ler-nav-tab.active {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.1);
+  border-bottom-color: #60a5fa;
+}
+
+.ler-app.dark .ler-secondary-nav {
+  background: var(--ler-strokedark);
+  border-bottom-color: #4b5563;
+}
+
+/* Cards Dark */
+.ler-app.dark .ler-card,
+.ler-app.dark .ler-kpi-card,
+.ler-app.dark .ler-chart-card,
+.ler-app.dark .ler-data-card,
+.ler-app.dark .ler-activity-card {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-card-header,
+.ler-app.dark .ler-chart-header,
+.ler-app.dark .ler-data-header,
+.ler-app.dark .ler-activity-header {
+  background: var(--ler-boxdark);
+  border-bottom-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-card-title,
+.ler-app.dark .ler-chart-title,
+.ler-app.dark .ler-data-title {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-card-subtitle {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-card-footer {
+  background: var(--ler-strokedark);
+  border-top-color: #4b5563;
+}
+
+.ler-app.dark .ler-kpi-label {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-kpi-value {
+  color: #f9fafb;
+}
+
+/* Tables Dark */
+.ler-app.dark .ler-table-container {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-table th {
+  background: var(--ler-strokedark);
+  border-bottom-color: #4b5563;
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-table td {
+  border-bottom-color: var(--ler-strokedark);
+  color: #e5e7eb;
+}
+
+.ler-app.dark .ler-table tbody tr:hover {
+  background: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-table th.sortable:hover {
+  background: #4b5563;
+}
+
+.ler-app.dark .ler-table-header {
+  background: var(--ler-boxdark);
+  border-bottom-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-table-title {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-table-pagination {
+  background: var(--ler-strokedark);
+  border-top-color: #4b5563;
+}
+
+.ler-app.dark .ler-pagination-info {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-pagination-btn {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-pagination-btn:hover:not(:disabled) {
+  background: var(--ler-strokedark);
+  border-color: #60a5fa;
+  color: #60a5fa;
+}
+
+.ler-app.dark .ler-pagination-btn.active {
+  background: #60a5fa;
+  border-color: #60a5fa;
+  color: var(--ler-boxdark);
+}
+
+/* Forms Dark */
+.ler-app.dark .ler-form-input,
+.ler-app.dark .ler-form-select,
+.ler-app.dark .ler-form-textarea {
+  background: var(--ler-form-input);
+  border-color: var(--ler-strokedark);
+  color: #e5e7eb;
+}
+
+.ler-app.dark .ler-form-input:focus,
+.ler-app.dark .ler-form-select:focus,
+.ler-app.dark .ler-form-textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+}
+
+.ler-app.dark .ler-form-input:disabled {
+  background: var(--ler-strokedark);
+  color: #6b7280;
+}
+
+.ler-app.dark .ler-form-label {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-filters {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-filters-title {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-filters-toggle {
+  color: #60a5fa;
+}
+
+.ler-app.dark .ler-filters-actions {
+  border-top-color: var(--ler-strokedark);
+}
+
+/* Buttons Dark */
+.ler-app.dark .ler-btn-secondary {
+  background: var(--ler-boxdark);
+  color: #60a5fa;
+  border-color: #60a5fa;
+}
+
+.ler-app.dark .ler-btn-secondary:hover:not(:disabled) {
+  background: rgba(96, 165, 250, 0.1);
+}
+
+.ler-app.dark .ler-btn-ghost {
+  background: transparent;
+  color: #9ca3af;
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-btn-ghost:hover:not(:disabled) {
+  background: var(--ler-strokedark);
+  color: #60a5fa;
+  border-color: #60a5fa;
+}
+
+.ler-app.dark .ler-btn-text {
+  color: #60a5fa;
+}
+
+.ler-app.dark .ler-btn-text:hover:not(:disabled) {
+  background: rgba(96, 165, 250, 0.1);
+}
+
+.ler-app.dark .ler-dropdown-menu {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-dropdown-item {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-dropdown-item:hover {
+  background: var(--ler-strokedark);
+  color: #60a5fa;
+}
+
+.ler-app.dark .ler-dropdown-divider {
+  background: var(--ler-strokedark);
+}
+
+/* Charts Dark */
+.ler-app.dark .ler-chart-controls {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-period-btn {
+  background: var(--ler-boxdark);
+  color: #9ca3af;
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-period-btn:hover {
+  background: var(--ler-strokedark);
+  color: #60a5fa;
+}
+
+.ler-app.dark .ler-period-btn.active {
+  background: #60a5fa;
+  color: var(--ler-boxdark);
+}
+
+.ler-app.dark .ler-chart-legend {
+  border-top-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-legend-label {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-legend-value {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-chart-stats {
+  border-top-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-chart-stat-value {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-chart-stat-label {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-doughnut-value {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-doughnut-label {
+  color: #9ca3af;
+}
+
+/* Heatmap Dark */
+.ler-app.dark .ler-heatmap-grid {
+  background: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-heatmap-day-label {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-heatmap-legend {
+  color: #9ca3af;
+}
+
+/* Activity Feed Dark */
+.ler-app.dark .ler-activity-item:hover {
+  background: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-activity-user {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-activity-time {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-activity-description {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-activity-course {
+  color: #60a5fa;
+}
+
+/* Dashboard Specific Dark */
+.ler-app.dark .ler-dashboard-title {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-dashboard-subtitle {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-performance-overview {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-performance-title {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-performance-stat {
+  background: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-performance-stat-label {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-performance-stat-value {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-quick-actions {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-quick-actions-title {
+  color: #f9fafb;
+}
+
+.ler-app.dark .ler-quick-action {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-quick-action:hover {
+  border-color: #60a5fa;
+}
+
+.ler-app.dark .ler-quick-action-icon {
+  background: rgba(96, 165, 250, 0.2);
+  color: #60a5fa;
+}
+
+.ler-app.dark .ler-quick-action-label {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-widget {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-widget-header {
+  background: var(--ler-strokedark);
+  border-bottom-color: #4b5563;
+}
+
+.ler-app.dark .ler-widget-title {
+  color: #f9fafb;
+}
+
+/* Status Elements Dark */
+.ler-app.dark .ler-status-card.success {
+  background: rgba(34, 197, 94, 0.1);
+  border-left-color: var(--ler-success);
+}
+
+.ler-app.dark .ler-status-card.warning {
+  background: rgba(245, 158, 11, 0.1);
+  border-left-color: var(--ler-warning);
+}
+
+.ler-app.dark .ler-status-card.danger {
+  background: rgba(220, 38, 38, 0.1);
+  border-left-color: var(--ler-danger);
+}
+
+.ler-app.dark .ler-status-card.info {
+  background: rgba(59, 130, 246, 0.1);
+  border-left-color: var(--ler-info);
+}
+
+/* Progress Elements Dark */
+.ler-app.dark .ler-progress-bar {
+  background: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-progress-text {
+  color: #d1d5db;
+}
+
+/* Checkbox/Radio Dark */
+.ler-app.dark .ler-checkbox-mark,
+.ler-app.dark .ler-radio-mark {
+  border-color: var(--ler-strokedark);
+  background: var(--ler-form-input);
+}
+
+.ler-app.dark .ler-checkbox input:checked + .ler-checkbox-mark {
+  background: #60a5fa;
+  border-color: #60a5fa;
+}
+
+.ler-app.dark .ler-radio input:checked + .ler-radio-mark {
+  background: #60a5fa;
+  border-color: #60a5fa;
+}
+
+/* Multi-select Dark */
+.ler-app.dark .ler-multi-select-trigger {
+  background: var(--ler-form-input);
+  border-color: var(--ler-strokedark);
+  color: #e5e7eb;
+}
+
+.ler-app.dark .ler-multi-select-dropdown {
+  background: var(--ler-boxdark);
+  border-color: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-multi-select-option {
+  color: #d1d5db;
+}
+
+.ler-app.dark .ler-multi-select-option:hover {
+  background: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-multi-select-option.selected {
+  background: rgba(96, 165, 250, 0.2);
+  color: #60a5fa;
+}
+
+/* Toggle Switch Dark */
+.ler-app.dark .ler-toggle-slider {
+  background: var(--ler-strokedark);
+}
+
+.ler-app.dark .ler-toggle input:checked + .ler-toggle-slider {
+  background: #60a5fa;
+}
+
+/* Loading States Dark */
+.ler-app.dark .ler-chart-loading {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-table-empty {
+  color: #9ca3af;
+}
+
+.ler-app.dark .ler-table-empty-title {
+  color: #d1d5db;
+}
+
+/* Scrollbars Dark (Webkit) */
+.ler-app.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ler-app.dark ::-webkit-scrollbar-track {
+  background: var(--ler-boxdark);
+}
+
+.ler-app.dark ::-webkit-scrollbar-thumb {
+  background: var(--ler-strokedark);
+  border-radius: 4px;
+}
+
+.ler-app.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}

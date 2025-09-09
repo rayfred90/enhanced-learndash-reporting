@@ -1,0 +1,451 @@
+/**
+ * LearnDash Enhanced Reporting - Cards Component
+ * Card variants for dashboard widgets and content containers
+ */
+
+/* Base Card */
+.ler-card {
+  background: white;
+  border-radius: var(--ler-radius-lg);
+  box-shadow: var(--ler-shadow);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+  transition: var(--ler-transition);
+}
+
+.ler-card:hover {
+  box-shadow: var(--ler-shadow-md);
+}
+
+.ler-card-header {
+  padding: var(--ler-space-6);
+  border-bottom: 1px solid #e5e7eb;
+  background: white;
+}
+
+.ler-card-title {
+  margin: 0;
+  font-size: var(--ler-font-size-lg);
+  font-weight: 600;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  gap: var(--ler-space-2);
+}
+
+.ler-card-subtitle {
+  margin: var(--ler-space-1) 0 0 0;
+  font-size: var(--ler-font-size-sm);
+  color: var(--ler-body);
+  font-weight: 400;
+}
+
+.ler-card-content {
+  padding: var(--ler-space-6);
+}
+
+.ler-card-footer {
+  padding: var(--ler-space-4) var(--ler-space-6);
+  border-top: 1px solid #e5e7eb;
+  background: var(--ler-whiten);
+}
+
+/* KPI Cards */
+/**
+ * Cards Component
+ * KPI Cards, Chart Cards, and general card layouts
+ */
+
+/* KPI Cards */
+.ler-kpi-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  min-width: 0; /* Prevent overflow */
+}
+
+.ler-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.kpi-header {
+  margin-bottom: 1rem;
+}
+
+.ler-kpi-card h3 {
+  margin: 0 0 0.25rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.kpi-help-text {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-weight: 400;
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.ler-kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0.5rem 0;
+  line-height: 1;
+}
+
+.ler-kpi-change {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ler-kpi-change.positive {
+  color: var(--ler-success);
+}
+
+.ler-kpi-change.negative {
+  color: var(--ler-danger);
+}
+
+.ler-kpi-change.neutral {
+  color: #6b7280;
+}
+
+/* Enhanced KPI Card with Icons */
+.ler-kpi-grid-2col .ler-kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.75rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.ler-kpi-grid-2col .ler-kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ler-primary), var(--ler-secondary));
+}
+
+.ler-kpi-grid-2col .ler-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(60, 80, 224, 0.1);
+  border-color: var(--ler-primary);
+}
+
+.kpi-icon {
+  font-size: 2.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--ler-primary), var(--ler-secondary));
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(60, 80, 224, 0.2);
+}
+
+.kpi-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.kpi-content h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ler-kpi-grid-2col .ler-kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 0.25rem;
+  line-height: 1.2;
+}
+
+.ler-kpi-grid-2col .ler-kpi-change {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.ler-kpi-grid-2col .ler-kpi-change.positive {
+  color: var(--ler-success);
+  background: #dcfce7;
+}
+
+.ler-kpi-grid-2col .ler-kpi-change.negative {
+  color: var(--ler-danger);
+  background: #fee2e2;
+}
+
+.ler-kpi-grid-2col .ler-kpi-change.neutral {
+  color: var(--ler-meta-2);
+  background: #f1f5f9;
+}
+
+/* Chart Cards */
+.ler-chart-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+  min-width: 0; /* Prevent overflow */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.ler-chart-header {
+  margin-bottom: 1.5rem;
+  flex-shrink: 0;
+}
+
+.ler-chart-content {
+  flex: 1;
+  position: relative;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.ler-chart-content .ler-chart {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.chart-header {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.chart-header h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.chart-help-text {
+  font-size: 0.75rem;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.ler-chart-card h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* Activity Card */
+.ler-activity-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.ler-activity-card h3 {
+  margin: 0 0 1rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* Chart Card */
+.ler-chart-card {
+  background: white;
+  border-radius: var(--ler-radius-lg);
+  box-shadow: var(--ler-shadow);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.ler-chart-header {
+  padding: var(--ler-space-6);
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ler-chart-title {
+  margin: 0;
+  font-size: var(--ler-font-size-lg);
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ler-chart-controls {
+  display: flex;
+  gap: var(--ler-space-2);
+}
+
+.ler-chart-content {
+  padding: var(--ler-space-6);
+  position: relative;
+  min-height: 300px;
+}
+
+/* Data Card */
+.ler-data-card {
+  background: white;
+  border-radius: var(--ler-radius-lg);
+  box-shadow: var(--ler-shadow);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.ler-data-header {
+  padding: var(--ler-space-4) var(--ler-space-6);
+  border-bottom: 1px solid #e5e7eb;
+  background: var(--ler-whiten);
+}
+
+.ler-data-title {
+  margin: 0;
+  font-size: var(--ler-font-size-base);
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ler-data-content {
+  padding: 0;
+}
+
+/* Activity Card */
+.ler-activity-card {
+  background: white;
+  border-radius: var(--ler-radius-lg);
+  box-shadow: var(--ler-shadow);
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+  max-height: 600px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ler-activity-header {
+  padding: var(--ler-space-6);
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.ler-activity-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
+
+/* Status Cards */
+.ler-status-card {
+  padding: var(--ler-space-4);
+  border-radius: var(--ler-radius);
+  border-left: 4px solid;
+  margin-bottom: var(--ler-space-3);
+}
+
+.ler-status-card.success {
+  background: var(--ler-success-light);
+  border-left-color: var(--ler-success);
+}
+
+.ler-status-card.warning {
+  background: var(--ler-warning-light);
+  border-left-color: var(--ler-warning);
+}
+
+.ler-status-card.danger {
+  background: var(--ler-danger-light);
+  border-left-color: var(--ler-danger);
+}
+
+.ler-status-card.info {
+  background: var(--ler-info-light);
+  border-left-color: var(--ler-info);
+}
+
+/* Card Responsive */
+@media (max-width: 768px) {
+  .ler-card-header,
+  .ler-card-content,
+  .ler-chart-header,
+  .ler-chart-content {
+    padding: var(--ler-space-4);
+  }
+  
+  .ler-kpi-card {
+    padding: var(--ler-space-4);
+  }
+  
+  .ler-kpi-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ler-space-3);
+  }
+  
+  .ler-kpi-value {
+    font-size: var(--ler-font-size-2xl);
+  }
+  
+  .ler-chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ler-space-3);
+  }
+  
+  .ler-chart-content {
+    min-height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ler-kpi-icon {
+    width: 40px;
+    height: 40px;
+    font-size: var(--ler-font-size-lg);
+  }
+  
+  .ler-chart-content {
+    min-height: 200px;
+  }
+}

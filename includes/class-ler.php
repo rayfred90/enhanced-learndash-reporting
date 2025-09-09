@@ -49,7 +49,7 @@ class LER {
         if (defined('LER_VERSION')) {
             $this->version = LER_VERSION;
         } else {
-            $this->version = '1.0.0';
+            $this->version = '1.0.2';
         }
         $this->plugin_name = 'learndash-enhanced-reporting';
 
@@ -168,6 +168,7 @@ class LER {
         $this->loader->add_action('wp_ajax_ler_get_performance_metrics', $plugin_admin, 'ajax_get_performance_metrics');
         $this->loader->add_action('wp_ajax_ler_get_recent_activities', $plugin_admin, 'ajax_get_recent_activities');
         $this->loader->add_action('wp_ajax_ler_get_weekly_active_learners', $plugin_admin, 'ajax_get_weekly_active_learners');
+        $this->loader->add_action('wp_ajax_ler_load_learners_page', $plugin_admin, 'handle_load_learners_page');
         
         // Initialize REST API
         $plugin_api = new LER_API();

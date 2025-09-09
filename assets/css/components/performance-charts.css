@@ -1,0 +1,141 @@
+/**
+ * Performance Charts Component
+ * Specific styling for performance metrics and charts
+ */
+
+/* Performance Layout */
+.ler-performance-layout {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.ler-performance-controls {
+  flex-shrink: 0;
+}
+
+.ler-period-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ler-period-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #6b7280;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  min-width: 80px;
+}
+
+.ler-period-btn:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.ler-period-btn.ler-period-active {
+  background: #3b82f6;
+  color: #ffffff;
+  border-color: #3b82f6;
+}
+
+/* Performance Metrics with High Specificity */
+.ler-chart-card .ler-performance-layout .performance-metrics {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ler-chart-card .ler-performance-layout .performance-metrics .metric-row {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 0 !important;
+  border-bottom: none !important;
+  margin-bottom: 0 !important;
+}
+
+.ler-chart-card .ler-performance-layout .performance-metrics .performance-metric-label {
+  font-size: 0.875rem !important;
+  color: #6b7280 !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  margin-bottom: 0 !important;
+  display: inline !important;
+}
+
+.ler-chart-card .ler-performance-layout .performance-metrics .performance-metric-value {
+  font-weight: 700 !important;
+  font-size: 1.5rem !important;
+  color: #1f2937 !important;
+  margin-bottom: 0 !important;
+  display: inline !important;
+}
+
+.ler-chart-card .ler-performance-layout .performance-metrics .performance-metric-success {
+  color: #10B981 !important;
+}
+
+.ler-chart-card .ler-performance-layout .performance-metrics .performance-metric-danger {
+  color: #EF4444 !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .ler-performance-layout {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  .ler-period-selector {
+    flex-direction: row;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .ler-period-btn {
+    min-width: auto;
+    flex: 1;
+    text-align: center;
+  }
+}
+
+/* Legacy styles for backward compatibility */
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.metric-row:last-child {
+  border-bottom: none;
+}
+
+.metric-label {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.metric-value {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #1f2937;
+}
+
+.metric-success {
+  color: #10B981;
+}
+
+.metric-danger {
+  color: #DC2626;
+}

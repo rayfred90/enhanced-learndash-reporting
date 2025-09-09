@@ -1,0 +1,599 @@
+/* Buttons Component Styles */
+
+/* Base Button Styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: var(--ler-primary);
+  color: white;
+  border-color: var(--ler-primary);
+}
+
+.btn-primary:hover {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.btn-secondary {
+  background: white;
+  color: #374151;
+  border-color: #d1d5db;
+}
+
+.btn-secondary:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+}
+
+.btn-sm {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.btn-icon {
+  margin-right: 0.5rem;
+}
+
+/* Period Control Buttons */
+.performance-controls .period-btn,
+.weekly-learners-controls .period-btn,
+.country-controls .period-btn {
+    padding: 0.5rem 1rem;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    transition: all 0.2s ease;
+}
+
+.performance-controls .period-btn:hover,
+.weekly-learners-controls .period-btn:hover,
+.country-controls .period-btn:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.performance-controls .period-btn.active,
+.weekly-learners-controls .period-btn.active,
+.country-controls .period-btn.active {
+    background: var(--ler-primary);
+    color: white;
+    border-color: var(--ler-primary);
+}
+
+.weekly-learners-controls .period-btn {
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    color: #374151;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+}
+
+.weekly-learners-controls .period-btn:hover {
+    background: #e5e7eb;
+    border-color: #9ca3af;
+}
+
+/* Action Buttons */
+.view-more-btn {
+  padding: 0.5rem 1rem;
+  background: var(--ler-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.view-more-btn:hover {
+  background: #2938d4;
+}
+
+.apply-btn {
+    background: var(--ler-primary);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.apply-btn:hover {
+    background: #2938cd;
+    transform: translateY(-1px);
+}
+
+/* Pagination Buttons */
+.completion-pagination .pagination-btn {
+  padding: 0.5rem 0.75rem;
+  background: var(--ler-primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.completion-pagination .pagination-btn:hover:not(:disabled) {
+  background: #2938d4;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.completion-pagination .pagination-btn:disabled {
+  background: #9ca3af;
+  color: #ffffff;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Responsive Button Styles */
+@media (max-width: 768px) {
+    .performance-controls .period-btn,
+    .weekly-learners-controls .period-btn,
+    .country-controls .period-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+    }
+
+    .btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-sm {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.7rem;
+    }
+}
+
+/* Button Container Styles */
+.period-selector {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.performance-controls {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.weekly-learners-controls {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.country-controls {
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    background: #f8fafc;
+    border-radius: 6px;
+}
+
+.country-period-selector {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* Base LER Button Styles */
+.ler-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  background: transparent;
+  color: inherit;
+  line-height: 1.5;
+  white-space: nowrap;
+  user-select: none;
+  position: relative;
+  z-index: 1;
+}
+
+.ler-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ler-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+/* Button Variants */
+.ler-btn-primary {
+  background: var(--ler-primary);
+  color: white;
+  border-color: var(--ler-primary);
+}
+
+.ler-btn-primary:hover:not(:disabled) {
+  background: var(--ler-primary-hover);
+  border-color: var(--ler-primary-hover);
+}
+
+.ler-btn-secondary {
+  background: white;
+  color: var(--ler-primary);
+  border-color: var(--ler-primary);
+}
+
+.ler-btn-secondary:hover:not(:disabled) {
+  background: var(--ler-primary-light);
+}
+
+.ler-btn-success {
+  background: var(--ler-success);
+  color: white;
+  border-color: var(--ler-success);
+}
+
+.ler-btn-success:hover:not(:disabled) {
+  background: #059669;
+  border-color: #059669;
+}
+
+.ler-btn-warning {
+  background: var(--ler-warning);
+  color: white;
+  border-color: var(--ler-warning);
+}
+
+.ler-btn-warning:hover:not(:disabled) {
+  background: #d97706;
+  border-color: #d97706;
+}
+
+.ler-btn-danger {
+  background: var(--ler-danger);
+  color: white;
+  border-color: var(--ler-danger);
+}
+
+.ler-btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.ler-btn-ghost {
+  background: transparent;
+  color: var(--ler-body);
+  border-color: #d1d5db;
+}
+
+.ler-btn-ghost:hover:not(:disabled) {
+  background: var(--ler-whiten);
+  color: var(--ler-primary);
+  border-color: var(--ler-primary);
+}
+
+.ler-btn-outline {
+  background: transparent;
+  color: var(--ler-primary);
+  border-color: var(--ler-primary);
+}
+
+.ler-btn-outline:hover:not(:disabled) {
+  background: var(--ler-primary);
+  color: white;
+}
+
+.ler-btn-text {
+  background: transparent;
+  color: var(--ler-primary);
+  border: none;
+  padding: var(--ler-space-2) var(--ler-space-3);
+}
+
+.ler-btn-text:hover:not(:disabled) {
+  background: var(--ler-primary-light);
+}
+
+/* Button Sizes */
+.ler-btn-xs {
+  padding: var(--ler-space-1) var(--ler-space-2);
+  font-size: var(--ler-font-size-xs);
+  gap: var(--ler-space-1);
+}
+
+.ler-btn-sm {
+  padding: var(--ler-space-2) var(--ler-space-3);
+  font-size: var(--ler-font-size-xs);
+}
+
+.ler-btn-lg {
+  padding: var(--ler-space-4) var(--ler-space-6);
+  font-size: var(--ler-font-size-base);
+}
+
+.ler-btn-xl {
+  padding: var(--ler-space-5) var(--ler-space-8);
+  font-size: var(--ler-font-size-lg);
+}
+
+/* Button States */
+.ler-btn-loading {
+  position: relative;
+  color: transparent;
+}
+
+.ler-btn-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: ler-spin 1s linear infinite;
+}
+
+/* Icon Buttons */
+.ler-btn-icon {
+  padding: var(--ler-space-2);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--ler-radius);
+}
+
+.ler-btn-icon-sm {
+  padding: var(--ler-space-1);
+  width: 28px;
+  height: 28px;
+}
+
+.ler-btn-icon-lg {
+  padding: var(--ler-space-3);
+  width: 44px;
+  height: 44px;
+}
+
+/* Button Groups */
+.ler-btn-group {
+  display: inline-flex;
+  border-radius: var(--ler-radius);
+  overflow: hidden;
+  box-shadow: var(--ler-shadow-sm);
+}
+
+.ler-btn-group .ler-btn {
+  border-radius: 0;
+  border-right-width: 0;
+  position: relative;
+}
+
+.ler-btn-group .ler-btn:first-child {
+  border-top-left-radius: var(--ler-radius);
+  border-bottom-left-radius: var(--ler-radius);
+}
+
+.ler-btn-group .ler-btn:last-child {
+  border-top-right-radius: var(--ler-radius);
+  border-bottom-right-radius: var(--ler-radius);
+  border-right-width: 1px;
+}
+
+.ler-btn-group .ler-btn:hover,
+.ler-btn-group .ler-btn.active {
+  z-index: 1;
+}
+
+/* Dropdown Button */
+.ler-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.ler-dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--ler-space-2);
+}
+
+.ler-dropdown-toggle::after {
+  content: '▼';
+  font-size: var(--ler-font-size-xs);
+  transition: var(--ler-transition);
+}
+
+.ler-dropdown.open .ler-dropdown-toggle::after {
+  transform: rotate(180deg);
+}
+
+.ler-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 160px;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: var(--ler-radius);
+  box-shadow: var(--ler-shadow-lg);
+  z-index: var(--ler-z-dropdown);
+  margin-top: var(--ler-space-1);
+  overflow: hidden;
+}
+
+.ler-dropdown-item {
+  display: block;
+  width: 100%;
+  padding: var(--ler-space-3) var(--ler-space-4);
+  color: #374151;
+  text-decoration: none;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--ler-transition);
+  font-size: var(--ler-font-size-sm);
+}
+
+.ler-dropdown-item:hover {
+  background: var(--ler-whiten);
+  color: var(--ler-primary);
+}
+
+.ler-dropdown-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: var(--ler-space-1) 0;
+}
+
+/* Toggle Switch */
+.ler-toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.ler-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.ler-toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #d1d5db;
+  border-radius: 24px;
+  transition: var(--ler-transition);
+}
+
+.ler-toggle-slider::before {
+  position: absolute;
+  content: '';
+  height: 20px;
+  width: 20px;
+  left: 2px;
+  bottom: 2px;
+  background: white;
+  border-radius: 50%;
+  transition: var(--ler-transition);
+}
+
+.ler-toggle input:checked + .ler-toggle-slider {
+  background: var(--ler-primary);
+}
+
+.ler-toggle input:checked + .ler-toggle-slider::before {
+  transform: translateX(20px);
+}
+
+.ler-toggle input:focus + .ler-toggle-slider {
+  box-shadow: 0 0 0 2px var(--ler-primary-light);
+}
+
+/* Floating Action Button */
+.ler-fab {
+  position: fixed;
+  bottom: var(--ler-space-6);
+  right: var(--ler-space-6);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--ler-primary);
+  color: white;
+  border: none;
+  box-shadow: var(--ler-shadow-lg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--ler-font-size-xl);
+  transition: var(--ler-transition);
+  z-index: var(--ler-z-fixed);
+}
+
+.ler-fab:hover {
+  background: var(--ler-primary-hover);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  transform: translateY(-2px);
+}
+
+/* Responsive Buttons */
+@media (max-width: 768px) {
+  .ler-btn {
+    padding: var(--ler-space-2) var(--ler-space-3);
+    font-size: var(--ler-font-size-xs);
+  }
+  
+  .ler-btn-lg {
+    padding: var(--ler-space-3) var(--ler-space-4);
+    font-size: var(--ler-font-size-sm);
+  }
+  
+  .ler-btn-group {
+    flex-direction: column;
+  }
+  
+  .ler-btn-group .ler-btn {
+    border-radius: 0;
+    border-right-width: 1px;
+    border-bottom-width: 0;
+  }
+  
+  .ler-btn-group .ler-btn:first-child {
+    border-top-left-radius: var(--ler-radius);
+    border-top-right-radius: var(--ler-radius);
+    border-bottom-left-radius: 0;
+  }
+  
+  .ler-btn-group .ler-btn:last-child {
+    border-bottom-left-radius: var(--ler-radius);
+    border-bottom-right-radius: var(--ler-radius);
+    border-top-right-radius: 0;
+    border-bottom-width: 1px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ler-fab {
+    bottom: var(--ler-space-4);
+    right: var(--ler-space-4);
+    width: 48px;
+    height: 48px;
+    font-size: var(--ler-font-size-lg);
+  }
+}

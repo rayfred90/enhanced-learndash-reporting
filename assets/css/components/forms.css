@@ -1,0 +1,356 @@
+/**
+ * LearnDash Enhanced Reporting - Forms Component
+ * Form controls, filters, and input elements
+ */
+
+/* Form Controls */
+.ler-form-group {
+  margin-bottom: var(--ler-space-4);
+}
+
+.ler-form-label {
+  display: block;
+  font-size: var(--ler-font-size-sm);
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: var(--ler-space-2);
+}
+
+.ler-form-input {
+  width: 100%;
+  padding: var(--ler-space-3) var(--ler-space-4);
+  border: 1px solid #d1d5db;
+  border-radius: var(--ler-radius);
+  font-size: var(--ler-font-size-sm);
+  background: white;
+  transition: var(--ler-transition);
+}
+
+.ler-form-input:focus {
+  outline: none;
+  border-color: var(--ler-primary);
+  box-shadow: 0 0 0 2px var(--ler-primary-light);
+}
+
+.ler-form-input:disabled {
+  background: var(--ler-whiten);
+  color: var(--ler-body);
+  cursor: not-allowed;
+}
+
+.ler-form-select {
+  width: 100%;
+  padding: var(--ler-space-3) var(--ler-space-4);
+  border: 1px solid #d1d5db;
+  border-radius: var(--ler-radius);
+  font-size: var(--ler-font-size-sm);
+  background: white;
+  cursor: pointer;
+  transition: var(--ler-transition);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right var(--ler-space-3) center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  padding-right: var(--ler-space-10);
+}
+
+.ler-form-select:focus {
+  outline: none;
+  border-color: var(--ler-primary);
+  box-shadow: 0 0 0 2px var(--ler-primary-light);
+}
+
+.ler-form-textarea {
+  width: 100%;
+  padding: var(--ler-space-3) var(--ler-space-4);
+  border: 1px solid #d1d5db;
+  border-radius: var(--ler-radius);
+  font-size: var(--ler-font-size-sm);
+  background: white;
+  resize: vertical;
+  min-height: 100px;
+  transition: var(--ler-transition);
+}
+
+.ler-form-textarea:focus {
+  outline: none;
+  border-color: var(--ler-primary);
+  box-shadow: 0 0 0 2px var(--ler-primary-light);
+}
+
+/* Search Input */
+.ler-search-input {
+  position: relative;
+  display: inline-block;
+}
+
+.ler-search-input input {
+  padding-left: var(--ler-space-10);
+  padding-right: var(--ler-space-4);
+}
+
+.ler-search-icon {
+  position: absolute;
+  left: var(--ler-space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ler-body);
+  font-size: var(--ler-font-size-base);
+  pointer-events: none;
+}
+
+/* Filter Controls */
+.ler-filters {
+  background: white;
+  border-radius: var(--ler-radius-lg);
+  box-shadow: var(--ler-shadow);
+  border: 1px solid #e5e7eb;
+  padding: var(--ler-space-6);
+  margin-bottom: var(--ler-space-6);
+}
+
+.ler-filters-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--ler-space-4);
+}
+
+.ler-filters-title {
+  font-size: var(--ler-font-size-lg);
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.ler-filters-toggle {
+  background: none;
+  border: none;
+  color: var(--ler-primary);
+  cursor: pointer;
+  font-size: var(--ler-font-size-sm);
+  font-weight: 500;
+  padding: var(--ler-space-1);
+}
+
+.ler-filters-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--ler-space-4);
+}
+
+.ler-filters-actions {
+  display: flex;
+  gap: var(--ler-space-3);
+  margin-top: var(--ler-space-4);
+  padding-top: var(--ler-space-4);
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Date Range Picker */
+.ler-date-range {
+  display: flex;
+  gap: var(--ler-space-2);
+  align-items: center;
+}
+
+.ler-date-range input {
+  flex: 1;
+  min-width: 140px;
+}
+
+.ler-date-separator {
+  color: var(--ler-body);
+  font-size: var(--ler-font-size-sm);
+}
+
+/* Multi-Select */
+.ler-multi-select {
+  position: relative;
+}
+
+.ler-multi-select-trigger {
+  width: 100%;
+  padding: var(--ler-space-3) var(--ler-space-4);
+  border: 1px solid #d1d5db;
+  border-radius: var(--ler-radius);
+  background: white;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--ler-font-size-sm);
+}
+
+.ler-multi-select-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: var(--ler-radius);
+  box-shadow: var(--ler-shadow-lg);
+  z-index: var(--ler-z-dropdown);
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: var(--ler-space-1);
+}
+
+.ler-multi-select-option {
+  padding: var(--ler-space-2) var(--ler-space-3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--ler-space-2);
+  font-size: var(--ler-font-size-sm);
+}
+
+.ler-multi-select-option:hover {
+  background: var(--ler-whiten);
+}
+
+.ler-multi-select-option.selected {
+  background: var(--ler-primary-light);
+  color: var(--ler-primary);
+}
+
+/* Checkbox */
+.ler-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: var(--ler-font-size-sm);
+}
+
+.ler-checkbox input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ler-checkbox-mark {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: var(--ler-radius-sm);
+  margin-right: var(--ler-space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--ler-transition);
+}
+
+.ler-checkbox input:checked + .ler-checkbox-mark {
+  background: var(--ler-primary);
+  border-color: var(--ler-primary);
+  color: white;
+}
+
+.ler-checkbox input:focus + .ler-checkbox-mark {
+  box-shadow: 0 0 0 2px var(--ler-primary-light);
+}
+
+/* Radio Button */
+.ler-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: var(--ler-font-size-sm);
+}
+
+.ler-radio input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ler-radio-mark {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 50%;
+  margin-right: var(--ler-space-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--ler-transition);
+}
+
+.ler-radio-mark::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+  opacity: 0;
+  transition: var(--ler-transition);
+}
+
+.ler-radio input:checked + .ler-radio-mark {
+  background: var(--ler-primary);
+  border-color: var(--ler-primary);
+}
+
+.ler-radio input:checked + .ler-radio-mark::after {
+  opacity: 1;
+}
+
+.ler-radio input:focus + .ler-radio-mark {
+  box-shadow: 0 0 0 2px var(--ler-primary-light);
+}
+
+/* Form Validation */
+.ler-form-error {
+  color: var(--ler-danger);
+  font-size: var(--ler-font-size-xs);
+  margin-top: var(--ler-space-1);
+}
+
+.ler-form-input.error {
+  border-color: var(--ler-danger);
+}
+
+.ler-form-input.error:focus {
+  box-shadow: 0 0 0 2px var(--ler-danger-light);
+}
+
+/* Responsive Forms */
+@media (max-width: 768px) {
+  .ler-filters {
+    padding: var(--ler-space-4);
+  }
+  
+  .ler-filters-content {
+    grid-template-columns: 1fr;
+    gap: var(--ler-space-3);
+  }
+  
+  .ler-filters-actions {
+    flex-direction: column;
+  }
+  
+  .ler-date-range {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .ler-date-range input {
+    min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .ler-filters {
+    padding: var(--ler-space-3);
+  }
+  
+  .ler-form-input,
+  .ler-form-select,
+  .ler-form-textarea {
+    padding: var(--ler-space-2) var(--ler-space-3);
+  }
+}

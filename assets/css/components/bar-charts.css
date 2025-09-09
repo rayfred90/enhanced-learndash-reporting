@@ -1,0 +1,153 @@
+/**
+ * Bar Charts Component
+ * Specific styling for bar chart implementations
+ */
+
+/* Modern Bar Chart Styling - Orange & Black Theme */
+.ler-chart {
+  width: 100%;
+  height: 300px;
+  position: relative;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ler-chart canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 2rem);
+  border-radius: 4px;
+}
+
+.ler-chart-small {
+  height: 200px;
+  padding: 1rem;
+}
+
+.ler-mini-chart {
+  height: 100px;
+  margin-top: 1rem;
+  padding: 0.75rem;
+}
+
+/* Enhanced Chart Container with Better Centering */
+.chart-container {
+  width: 100%;
+  height: 300px;
+  position: relative;
+  overflow: hidden;
+  padding: 1rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-container canvas {
+  width: calc(100% - 2rem) !important;
+  height: calc(100% - 2rem) !important;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Chart Content Wrapper for Better Spacing */
+.ler-chart-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.ler-chart-content .ler-chart {
+  padding: 0.75rem;
+  height: calc(100% - 1.5rem);
+}
+
+.chart-container-small {
+  height: 320px;
+}
+
+.mini-chart-container {
+  height: 100px;
+  margin-top: 1rem;
+}
+
+.chart-period-select {
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  background: white;
+  margin-left: auto;
+}
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.custom-date-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 1rem;
+}
+
+.date-input {
+  padding: 0.4rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  background: white;
+  width: 130px;
+}
+
+.apply-range-btn {
+  padding: 0.4rem 0.8rem;
+  background: var(--ler-primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.apply-range-btn:hover {
+  background: var(--ler-primary-dark);
+}
+
+.ler-chart-placeholder {
+  background: #f9fafb;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  padding: 3rem;
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.no-data {
+  text-align: center;
+  padding: 2rem;
+  color: #6b7280;
+}
+
+.no-data p {
+  margin: 0 0 0.5rem 0;
+  font-weight: 500;
+}
+
+.no-data small {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}

@@ -1,0 +1,111 @@
+/**
+ * Heatmap Charts Component
+ * Specific styling for heatmap chart implementations
+ */
+
+/* Heatmap Specific */
+.ler-heatmap {
+  padding: var(--ler-space-4);
+}
+
+.ler-heatmap-container {
+  position: relative;
+  overflow-x: auto;
+  border-radius: var(--ler-radius);
+}
+
+.ler-heatmap-grid {
+  display: grid;
+  gap: 2px;
+  background: #f3f4f6;
+  padding: var(--ler-space-3);
+  border-radius: var(--ler-radius);
+  min-width: 600px;
+}
+
+.ler-heatmap-day {
+  display: grid;
+  grid-template-columns: 80px repeat(24, 1fr);
+  gap: 2px;
+  align-items: center;
+}
+
+.ler-heatmap-day-label {
+  font-size: var(--ler-font-size-xs);
+  font-weight: 500;
+  color: #374151;
+  padding: var(--ler-space-1);
+}
+
+.ler-heatmap-hour {
+  aspect-ratio: 1;
+  border-radius: var(--ler-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--ler-font-size-xs);
+  font-weight: 500;
+  color: white;
+  cursor: pointer;
+  transition: var(--ler-transition);
+}
+
+.ler-heatmap-hour:hover {
+  transform: scale(1.1);
+  z-index: 10;
+  box-shadow: var(--ler-shadow-md);
+}
+
+.ler-heatmap-hour.intensity-0 { background: #f3f4f6; color: #9ca3af; }
+.ler-heatmap-hour.intensity-1 { background: #dcfce7; color: #166534; }
+.ler-heatmap-hour.intensity-2 { background: #bbf7d0; color: #15803d; }
+.ler-heatmap-hour.intensity-3 { background: #86efac; color: #166534; }
+.ler-heatmap-hour.intensity-4 { background: #4ade80; color: white; }
+.ler-heatmap-hour.intensity-5 { background: #22c55e; color: white; }
+
+.ler-heatmap-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ler-space-2);
+  margin-top: var(--ler-space-4);
+  font-size: var(--ler-font-size-xs);
+  color: var(--ler-body);
+}
+
+.ler-heatmap-legend-scale {
+  display: flex;
+  gap: 2px;
+}
+
+.ler-heatmap-legend-item {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--ler-radius-sm);
+}
+
+/* Responsive Heatmap Charts */
+@media (max-width: 768px) {
+  .ler-heatmap-grid {
+    min-width: 500px;
+  }
+  
+  .ler-heatmap-day {
+    grid-template-columns: 60px repeat(24, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .ler-heatmap-grid {
+    min-width: 400px;
+    padding: var(--ler-space-2);
+  }
+  
+  .ler-heatmap-day {
+    grid-template-columns: 40px repeat(24, 1fr);
+  }
+  
+  .ler-heatmap-hour {
+    font-size: 8px;
+  }
+}

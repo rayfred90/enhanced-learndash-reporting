@@ -1,0 +1,376 @@
+/**
+ * Chart Core Component
+ * Common chart elements, legends, statistics, and core functionality
+ */
+
+/* Mini Chart Container */
+.mini-chart-container {
+    margin-top: 1rem;
+    padding: 0.5rem;
+    background: #f9fafb;
+    border-radius: 4px;
+    min-height: 100px;
+}
+
+.mini-chart-container canvas {
+    width: 100%;
+    height: 100px;
+}
+
+/* Doughnut Chart Center Text */
+.ler-doughnut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.ler-doughnut-value {
+  font-size: var(--ler-font-size-2xl);
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+  line-height: 1;
+}
+
+.ler-doughnut-label {
+  font-size: var(--ler-font-size-sm);
+  color: var(--ler-body);
+  margin: var(--ler-space-1) 0 0 0;
+}
+
+/* Chart Legends */
+.ler-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ler-space-4);
+  justify-content: center;
+  margin-top: var(--ler-space-4);
+  padding-top: var(--ler-space-4);
+  border-top: 1px solid #e5e7eb;
+}
+
+.ler-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ler-space-2);
+  font-size: var(--ler-font-size-sm);
+}
+
+.ler-legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--ler-radius-sm);
+  flex-shrink: 0;
+}
+
+.ler-legend-label {
+  color: #374151;
+  font-weight: 500;
+}
+
+.ler-legend-value {
+  color: var(--ler-body);
+  font-weight: 400;
+}
+
+/* Chart Statistics */
+.ler-chart-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--ler-space-4);
+  margin-top: var(--ler-space-6);
+  padding-top: var(--ler-space-6);
+  border-top: 1px solid #e5e7eb;
+}
+
+.ler-chart-stat {
+  text-align: center;
+}
+
+.ler-chart-stat-value {
+  font-size: var(--ler-font-size-xl);
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+}
+
+.ler-chart-stat-label {
+  font-size: var(--ler-font-size-xs);
+  color: var(--ler-body);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: var(--ler-space-1) 0 0 0;
+}
+
+/* Updated Completion Pagination with LER prefix for consistency */
+.completion-pagination .pagination-btn {
+  padding: 0.5rem 0.75rem;
+  background: var(--ler-primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.completion-pagination .pagination-btn:hover:not(:disabled) {
+  background: #2938d4;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.completion-pagination .pagination-btn:disabled {
+  background: #9ca3af;
+  color: #ffffff;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.completion-pagination .page-info {
+  font-size: 0.875rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* LER-prefixed completion classes for new component system - Updated to match screenshot */
+.ler-completion-list {
+  max-height: none !important;
+  overflow-y: visible !important;
+  background: #ffffff !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.ler-completion-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 1rem 1.5rem !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  transition: background-color 0.15s ease !important;
+  background: #ffffff !important;
+  margin: 0 !important;
+  min-height: 5px !important;
+}
+
+.ler-completion-item:hover {
+  background-color: #f9fafb !important;
+}
+
+.ler-completion-item:last-child {
+  border-bottom: 1px solid #e5e7eb !important;
+}
+
+.ler-completion-rank {
+  font-weight: 600 !important;
+  color: #6b7280 !important;
+  min-width: 28px !important;
+  font-size: 0.875rem !important;
+  margin-right: 1.5rem !important;
+  flex-shrink: 0 !important;
+  text-align: left !important;
+}
+
+.ler-completion-course {
+  flex: 1 !important;
+  margin-right: 1.5rem !important;
+  margin-left: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+.ler-completion-course .ler-course-title {
+  font-size: 0.875rem !important;
+  color: #374151 !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.ler-course-title {
+  font-size: 0.875rem !important;
+  color: #374151 !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.ler-completion-course:hover {
+  color: #374151 !important;
+  cursor: default !important;
+}
+
+.ler-completion-rate {
+  background-color: #10b981 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  padding: 0.375rem 0.75rem !important;
+  border-radius: 9999px !important;
+  text-align: center !important;
+  min-width: 54px !important;
+  display: inline-block !important;
+  border: none !important;
+  text-decoration: none !important;
+  flex-shrink: 0 !important;
+}
+
+.ler-completion-rate.ler-rate-high,
+.ler-completion-rate.ler-rate-medium,
+.ler-completion-rate.ler-rate-low {
+  background-color: #10b981 !important; /* All green like in screenshot */
+  color: #ffffff !important;
+}
+
+.ler-completion-pagination {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 1rem !important;
+  padding: 1.5rem 1.5rem !important;
+  border-top: 1px solid #e5e7eb !important;
+  background-color: #ffffff !important;
+  margin-top: 0 !important;
+  width: 100% !important;
+}
+
+.ler-completion-item.ler-completion-loading {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.ler-completion-item.ler-completion-error {
+  color: var(--ler-danger);
+  font-style: italic;
+}
+
+.ler-completion-item.ler-completion-error .ler-completion-rank {
+  color: var(--ler-danger);
+}
+
+.completion-item.loading {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.completion-item.error {
+  color: var(--ler-danger);
+  font-style: italic;
+}
+
+.completion-item.error .completion-rank {
+  color: var(--ler-danger);
+}
+
+/* Responsive Charts */
+@media (max-width: 1024px) {
+  .ler-chart {
+    min-height: 250px;
+  }
+  
+  .ler-chart-legend {
+    gap: var(--ler-space-2);
+  }
+  
+  .ler-chart-stats {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: var(--ler-space-3);
+  }
+}
+
+@media (max-width: 768px) {
+  .ler-chart {
+    min-height: 200px;
+  }
+  
+  .ler-chart-legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ler-space-2);
+  }
+  
+  .ler-period-selector {
+    width: 100%;
+  }
+  
+  .ler-period-btn {
+    flex: 1;
+    padding: var(--ler-space-2);
+    font-size: var(--ler-font-size-xs);
+  }
+
+  .chart-container {
+    height: 250px;
+  }
+  
+  .chart-container-small {
+    height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ler-chart-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .ler-chart-stat-value {
+    font-size: var(--ler-font-size-lg);
+  }
+}
+
+/* Dashboard Utility Classes */
+.ler-data-freshness {
+  padding: 0.5rem 1rem;
+  background: #f0f9ff;
+  border-left: 4px solid #0ea5e9;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  color: #0c4a6e;
+}
+
+.ler-dashboard-errors {
+  padding: 0.5rem 1rem;
+  background: #fef2f2;
+  border-left: 4px solid #ef4444;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  color: #991b1b;
+}
+
+.ler-page-info {
+  font-size: 0.875rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.ler-loading-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #f3f4f6;
+  border-top: 2px solid #f97316;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

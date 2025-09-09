@@ -1,0 +1,448 @@
+/**
+ * LearnDash Enhanced Reporting - Responsive Theme
+ * Mobile-first responsive design for all components
+ */
+
+/* Mobile-First Base Responsive Rules */
+@media (max-width: 1400px) {
+  .ler-page-content {
+    max-width: 1200px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .ler-content {
+    padding: var(--ler-space-5);
+  }
+  
+  .ler-grid-4 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  .ler-dashboard-grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Layout Adjustments */
+  .ler-content {
+    padding: var(--ler-space-4);
+  }
+  
+  .ler-grid-3,
+  .ler-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .ler-two-column {
+    grid-template-columns: 1fr;
+  }
+  
+  .ler-chart-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  /* Header Adjustments */
+  .ler-header {
+    padding: var(--ler-space-3) var(--ler-space-4);
+  }
+  
+  .ler-header-title {
+    font-size: var(--ler-font-size-xl);
+  }
+  
+  /* Navigation Adjustments */
+  .ler-navigation {
+    padding: 0 var(--ler-space-4);
+  }
+  
+  .ler-nav-tab {
+    padding: var(--ler-space-2) var(--ler-space-3);
+    font-size: var(--ler-font-size-xs);
+  }
+  
+  /* Cards Adjustments */
+  .ler-kpi-card {
+    padding: var(--ler-space-4);
+  }
+  
+  .ler-kpi-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ler-space-3);
+  }
+  
+  /* Table Adjustments */
+  .ler-table-search input {
+    width: 200px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Layout Adjustments */
+  .ler-content {
+    padding: var(--ler-space-3);
+  }
+  
+  .ler-grid-2,
+  .ler-grid-3,
+  .ler-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  
+  .ler-dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: var(--ler-space-4);
+  }
+  
+  .ler-gap-6 {
+    gap: var(--ler-space-4);
+  }
+  
+  /* Header Mobile */
+  .ler-header {
+    flex-wrap: wrap;
+    gap: var(--ler-space-3);
+    padding: var(--ler-space-3);
+  }
+  
+  .ler-header-right {
+    gap: var(--ler-space-2);
+  }
+  
+  .ler-live-indicator {
+    display: none;
+  }
+  
+  .ler-last-updated {
+    display: none;
+  }
+  
+  /* Navigation Mobile */
+  .ler-mobile-nav-toggle {
+    display: block;
+  }
+  
+  .ler-navigation {
+    padding: 0 var(--ler-space-3);
+  }
+  
+  .ler-nav-tabs {
+    gap: var(--ler-space-1);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .ler-nav-tab {
+    padding: var(--ler-space-2) var(--ler-space-3);
+    font-size: var(--ler-font-size-xs);
+    min-width: max-content;
+  }
+  
+  /* Cards Mobile */
+  .ler-card-header,
+  .ler-card-content,
+  .ler-chart-header,
+  .ler-chart-content {
+    padding: var(--ler-space-4);
+  }
+  
+  .ler-kpi-value {
+    font-size: var(--ler-font-size-2xl);
+  }
+  
+  .ler-chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ler-space-3);
+  }
+  
+  .ler-chart-content {
+    min-height: 250px;
+  }
+  
+  /* Tables Mobile */
+  .ler-table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .ler-table {
+    min-width: 600px;
+  }
+  
+  .ler-table th,
+  .ler-table td {
+    padding: var(--ler-space-3) var(--ler-space-4);
+  }
+  
+  .ler-table-header {
+    padding: var(--ler-space-3) var(--ler-space-4);
+  }
+  
+  .ler-table-header-content {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ler-space-3);
+  }
+  
+  .ler-table-controls {
+    justify-content: space-between;
+  }
+  
+  .ler-table-search input {
+    width: 100%;
+  }
+  
+  .ler-table-pagination {
+    padding: var(--ler-space-3) var(--ler-space-4);
+    flex-direction: column;
+    gap: var(--ler-space-3);
+  }
+  
+  /* Forms Mobile */
+  .ler-filters {
+    padding: var(--ler-space-4);
+  }
+  
+  .ler-filters-content {
+    grid-template-columns: 1fr;
+    gap: var(--ler-space-3);
+  }
+  
+  .ler-filters-actions {
+    flex-direction: column;
+  }
+  
+  .ler-date-range {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  /* Buttons Mobile */
+  .ler-btn {
+    padding: var(--ler-space-2) var(--ler-space-3);
+    font-size: var(--ler-font-size-xs);
+  }
+  
+  .ler-btn-lg {
+    padding: var(--ler-space-3) var(--ler-space-4);
+    font-size: var(--ler-font-size-sm);
+  }
+  
+  .ler-btn-group {
+    flex-direction: column;
+  }
+  
+  .ler-btn-group .ler-btn {
+    border-radius: 0;
+    border-right-width: 1px;
+    border-bottom-width: 0;
+  }
+  
+  .ler-btn-group .ler-btn:first-child {
+    border-top-left-radius: var(--ler-radius);
+    border-top-right-radius: var(--ler-radius);
+    border-bottom-left-radius: 0;
+  }
+  
+  .ler-btn-group .ler-btn:last-child {
+    border-bottom-left-radius: var(--ler-radius);
+    border-bottom-right-radius: var(--ler-radius);
+    border-top-right-radius: 0;
+    border-bottom-width: 1px;
+  }
+  
+  /* Charts Mobile */
+  .ler-chart {
+    min-height: 200px;
+  }
+  
+  .ler-chart-legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ler-space-2);
+  }
+  
+  .ler-period-selector {
+    width: 100%;
+  }
+  
+  .ler-period-btn {
+    flex: 1;
+    padding: var(--ler-space-2);
+    font-size: var(--ler-font-size-xs);
+  }
+  
+  .ler-heatmap-grid {
+    min-width: 500px;
+  }
+  
+  .ler-heatmap-day {
+    grid-template-columns: 60px repeat(24, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  /* Extra Small Mobile */
+  .ler-content {
+    padding: var(--ler-space-2);
+  }
+  
+  .ler-dashboard-grid {
+    gap: var(--ler-space-3);
+  }
+  
+  /* Header Extra Small */
+  .ler-header-title {
+    font-size: var(--ler-font-size-lg);
+  }
+  
+  .ler-header-right {
+    gap: var(--ler-space-1);
+  }
+  
+  /* Navigation Extra Small */
+  .ler-nav-tab-icon {
+    display: none;
+  }
+  
+  .ler-nav-tab {
+    padding: var(--ler-space-1) var(--ler-space-2);
+  }
+  
+  /* Cards Extra Small */
+  .ler-card-header,
+  .ler-card-content,
+  .ler-chart-header,
+  .ler-chart-content {
+    padding: var(--ler-space-3);
+  }
+  
+  .ler-kpi-card {
+    padding: var(--ler-space-3);
+  }
+  
+  .ler-kpi-icon {
+    width: 40px;
+    height: 40px;
+    font-size: var(--ler-font-size-lg);
+  }
+  
+  .ler-chart-content {
+    min-height: 180px;
+  }
+  
+  /* Tables Extra Small */
+  .ler-table {
+    min-width: 500px;
+  }
+  
+  .ler-pagination-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  /* Forms Extra Small */
+  .ler-filters {
+    padding: var(--ler-space-3);
+  }
+  
+  .ler-form-input,
+  .ler-form-select,
+  .ler-form-textarea {
+    padding: var(--ler-space-2) var(--ler-space-3);
+  }
+  
+  /* Charts Extra Small */
+  .ler-chart-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .ler-chart-stat-value {
+    font-size: var(--ler-font-size-lg);
+  }
+  
+  .ler-heatmap-grid {
+    min-width: 400px;
+    padding: var(--ler-space-2);
+  }
+  
+  .ler-heatmap-day {
+    grid-template-columns: 40px repeat(24, 1fr);
+  }
+  
+  .ler-heatmap-hour {
+    font-size: 8px;
+  }
+  
+  /* Floating Action Button */
+  .ler-fab {
+    bottom: var(--ler-space-4);
+    right: var(--ler-space-4);
+    width: 48px;
+    height: 48px;
+    font-size: var(--ler-font-size-lg);
+  }
+}
+
+/* Touch Device Optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .ler-btn,
+  .ler-nav-tab,
+  .ler-table-action {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .ler-table th.sortable {
+    padding: var(--ler-space-4);
+  }
+  
+  .ler-heatmap-hour {
+    min-width: 24px;
+    min-height: 24px;
+  }
+}
+
+/* High DPI Display Optimizations */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .ler-chart canvas {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .ler-live-dot {
+    animation: none;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .ler-card,
+  .ler-table-container,
+  .ler-filters {
+    border-width: 2px;
+  }
+  
+  .ler-btn {
+    border-width: 2px;
+  }
+  
+  .ler-form-input,
+  .ler-form-select {
+    border-width: 2px;
+  }
+}

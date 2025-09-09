@@ -1,0 +1,57 @@
+/**
+ * LearnDash Enhanced Reporting - CSS Variables
+ * Core color system and design tokens
+ */
+
+/**
+ * CSS Custom Properties (Variables)
+ * LearnDash Enhanced Reporting - Core Variables
+ */
+
+/* Colors - TailAdmin compatible */
+:root {
+  --ler-primary: #3C50E0;
+  --ler-secondary: #80CAEE;
+  --ler-body: #637381;
+  --ler-body-dark: #8A99AF;
+  --ler-meta-1: #AEB7C0;
+  --ler-meta-2: #64748B;
+  --ler-whiten: #F1F5F9;
+  --ler-whiter: #F8FAFC;
+  --ler-meta-9: #8B5CF6;
+  --ler-meta-10: #A855F7;
+  --ler-danger: #DC2626;
+  --ler-warning: #F59E0B;
+  --ler-meta-8: #10B981;
+  --ler-success: #10B981;
+
+  /* Bar Chart Color Scheme - Orange & Black */
+  --ler-chart-primary: #f97316; /* Orange */
+  --ler-chart-secondary: #1f2937; /* Dark Gray/Black */
+  --ler-chart-accent: #fb923c; /* Light Orange */
+  --ler-chart-background: #ffffff;
+  --ler-chart-grid: #f3f4f6;
+  --ler-chart-text: #374151;
+  --ler-chart-border: #e5e7eb;
+
+  /* Spacing system */
+  --ler-space-1: 0.25rem; /* 4px */
+  --ler-space-2: 0.5rem;  /* 8px */
+  --ler-space-3: 0.75rem; /* 12px */
+  --ler-space-4: 1rem;    /* 16px */
+  --ler-space-5: 1.25rem; /* 20px */
+  --ler-space-6: 1.5rem;  /* 24px */
+  --ler-space-7: 1.75rem; /* 28px */
+  --ler-space-8: 2rem;    /* 32px */
+
+  /* Transitions */
+  --ler-transition: all 0.2s ease-in-out;
+  --ler-transition-fast: all 0.15s ease-in-out;
+  --ler-transition-slow: all 0.3s ease-in-out;
+
+  /* Dark mode variables */
+  --ler-boxdark: #24303F;
+  --ler-boxdark-2: #1A222C;
+  --ler-strokedark: #2E3A47;
+  --ler-form-input: #1F2937;
+}

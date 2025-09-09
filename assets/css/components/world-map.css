@@ -1,0 +1,576 @@
+/**
+ * LearnDash Enhanced Reporting - World Map Component
+ * Dedicated styles for the interactive world map visualization
+ */
+
+/* Ensure chart content has proper flex layout for legend positioning - ONLY for world map */
+.ler-chart-card .ler-chart-content:has(.ler-world-map-container) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  align-items: center !important;
+}
+
+/* Override any conflicting styles for world map - Edge to edge */
+.ler-chart-card .ler-chart-content .ler-world-map-container {
+  position: relative !important;
+  min-height: 350px !important;
+  height: 350px !important;
+  background: #f8fafc !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  border: 1px solid #e2e8f0 !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* World Map Container - Edge to edge */
+.ler-world-map-container {
+  position: relative !important;
+  min-height: 350px !important;
+  height: 350px !important;
+  background: #f8fafc !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  border: 1px solid #e2e8f0 !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Loading State */
+.ler-world-map-loading {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 500px !important;
+  color: #64748b !important;
+  background: #f8fafc !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 10 !important;
+}
+
+.ler-world-map-loading-spinner {
+  width: 32px !important;
+  height: 32px !important;
+  border: 3px solid #e2e8f0 !important;
+  border-top: 3px solid #f97316 !important;
+  border-radius: 50% !important;
+  animation: ler-world-map-spin 1s linear infinite !important;
+  margin-bottom: 16px !important;
+}
+
+@keyframes ler-world-map-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.ler-world-map-loading p {
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+/* SVG Map Styling - Fill edge to edge */
+.ler-world-map-svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+  background: transparent !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover !important;
+  transform: scale(1.2) translateX(-8%) !important; /* Scale up and center Africa */
+}
+
+/* Country Styles (defined in SVG but reinforced here) */
+.ler-world-map-country {
+  stroke: #ffffff;
+  stroke-width: 0.5;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  fill: #f1f5f9;
+}
+
+.ler-world-map-country:hover {
+  stroke-width: 2;
+  stroke: #333333;
+  filter: brightness(1.1);
+}
+
+/* Zoom Controls - Float above map */
+.ler-world-map-zoom-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 1000;
+}
+
+.ler-world-map-zoom-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: bold;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.ler-world-map-zoom-btn:hover {
+  background: white;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.ler-world-map-zoom-btn:active {
+  transform: scale(0.95);
+}
+
+.ler-world-map-center-africa-btn {
+  display: none !important;
+}
+
+/* Country Labels */
+.ler-world-map-country-label {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+  fill: #374151;
+  text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ler-world-map-country-label.visible {
+  opacity: 1;
+}
+
+/* Map Tooltip */
+.ler-world-map-tooltip {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: none;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  max-width: 200px;
+  line-height: 1.4;
+  transform: translateY(-100%);
+  margin-top: -8px;
+}
+
+.ler-world-map-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.9);
+}
+
+.ler-world-map-tooltip strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+}
+
+/* Country Statistics - Matches enrollment card style */
+.ler-world-map-stats {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  padding: 16px;
+  background: white;
+  border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.ler-world-map-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  background-color: transparent;
+  min-width: 120px;
+  justify-content: flex-start;
+}
+
+.ler-world-map-stat-item:hover {
+  background-color: rgba(249, 115, 22, 0.05);
+  transform: translateY(-1px);
+}
+
+.ler-world-map-stat-label {
+  font-size: 0.875rem;
+  color: #374151;
+  font-weight: 500;
+  margin-right: 0.25rem;
+  display: inline;
+}
+
+.ler-world-map-stat-value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1f2937;
+  display: inline;
+}
+
+/* Legend - Hidden completely */
+.ler-world-map-legend {
+  display: none !important;
+}
+
+.ler-world-map-legend-title {
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #374151;
+  font-size: 14px;
+  text-align: center;
+}
+
+.ler-world-map-legend-scale {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.ler-world-map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.ler-world-map-legend-item:hover {
+  background-color: rgba(249, 115, 22, 0.05);
+  transform: translateY(-1px);
+}
+
+.ler-world-map-legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+
+.ler-world-map-legend-item:hover .ler-world-map-legend-dot {
+  transform: scale(1.2);
+}
+
+.ler-world-map-legend-dot.no-data {
+  background-color: #f5f5f5;
+  border: 1px solid #e2e8f0;
+}
+
+.ler-world-map-legend-dot.low {
+  background-color: #e3f2fd;
+}
+
+.ler-world-map-legend-dot.high {
+  background-color: #1976d2;
+}
+
+.ler-world-map-legend-label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Fallback Country List */
+.ler-world-map-fallback {
+  padding: 20px;
+  background: white;
+}
+
+.ler-world-map-fallback h4 {
+  margin: 0 0 16px 0;
+  color: #1e293b;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ler-world-map-country-list {
+  display: grid;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.ler-world-map-country-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  transition: background-color 0.2s ease;
+}
+
+.ler-world-map-country-item:hover {
+  background: #e2e8f0;
+}
+
+.ler-world-map-country-name {
+  font-weight: 500;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.ler-world-map-country-count {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .ler-world-map-container {
+    min-height: 300px;
+  }
+  
+  .ler-world-map-svg {
+    height: 300px;
+  }
+  
+  .ler-world-map-loading {
+    height: 300px;
+  }
+  
+  .ler-world-map-zoom-controls {
+    top: 8px;
+    right: 8px;
+    gap: 4px;
+  }
+  
+  .ler-world-map-zoom-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+  
+  .ler-world-map-center-africa-btn {
+    width: 100px;
+    height: 28px;
+    font-size: 11px;
+  }
+  
+  .ler-world-map-stats {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+  
+  .ler-world-map-stat-item {
+    padding: 8px;
+  }
+  
+  .ler-world-map-stat-value {
+    font-size: 18px;
+  }
+  
+  .ler-world-map-legend {
+    bottom: 8px;
+    left: 8px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ler-world-map-container {
+    min-height: 250px;
+  }
+  
+  .ler-world-map-svg {
+    height: 250px;
+  }
+  
+  .ler-world-map-loading {
+    height: 250px;
+  }
+  
+  .ler-world-map-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .ler-world-map-tooltip {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+}
+
+/* High DPI Support */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .ler-world-map-svg {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Dark Mode Support (if implemented) */
+@media (prefers-color-scheme: dark) {
+  .ler-world-map-container {
+    background: #1e293b;
+    border-color: #334155;
+  }
+  
+  .ler-world-map-loading {
+    background: #1e293b;
+    color: #94a3b8;
+  }
+  
+  .ler-world-map-svg {
+    background: #1e293b;
+  }
+  
+  .ler-world-map-stat-item {
+    background: #334155;
+    border-color: #475569;
+    color: #e2e8f0;
+  }
+  
+  .ler-world-map-stat-value {
+    color: #f1f5f9;
+  }
+  
+  .ler-world-map-legend {
+    background: rgba(30, 41, 59, 0.95);
+    color: #e2e8f0;
+  }
+}
+
+/* World Map Legend */
+.ler-world-map-legend {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 1000;
+  min-width: 150px;
+}
+
+.ler-world-map-legend-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.ler-world-map-legend-scale {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ler-world-map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ler-world-map-legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.ler-world-map-legend-dot.no-data {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+
+.ler-world-map-legend-dot.low {
+  background: #dbeafe;
+  border: 1px solid #93c5fd;
+}
+
+.ler-world-map-legend-dot.high {
+  background: #1976d2;
+  border: 1px solid #1565c0;
+}
+
+.ler-world-map-legend-label {
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* Responsive legend positioning */
+@media (max-width: 768px) {
+  .ler-world-map-legend {
+    bottom: 10px;
+    left: 10px;
+    padding: 12px;
+    min-width: 120px;
+  }
+  
+  .ler-world-map-legend-title {
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+  
+  .ler-world-map-legend-label {
+    font-size: 10px;
+  }
+  
+  .ler-world-map-legend-dot {
+    width: 10px;
+    height: 10px;
+  }
+}

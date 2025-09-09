@@ -280,10 +280,26 @@ class LERWorldMap {
     }
 
     loadLocalSVG() {
-        // Load the professional SimpleMaps SVG file
-        const svgUrl = this.getSVGPath();
+        // Try multiple SVG paths
+        const svgPaths = [
+            this.getSVGPath(),
+            '/wp-content/plugins/plugin/assets/svg/world.svg',
+            './assets/svg/world.svg',
+            '../svg/world.svg'
+        ];
         
-        console.log('Loading professional SimpleMaps SVG from:', svgUrl);
+        this.tryLoadSVG(svgPaths, 0);
+    }
+
+    tryLoadSVG(paths, index) {
+        if (index >= paths.length) {
+            console.error('All SVG paths failed, creating fallback map');
+            this.createFallbackMap();
+            return;
+        }
+
+        const svgUrl = paths[index];
+        console.log(`Trying SVG path ${index + 1}/${paths.length}:`, svgUrl);
         
         fetch(svgUrl)
             .then(response => {
@@ -294,7 +310,7 @@ class LERWorldMap {
                 return response.text();
             })
             .then(svgContent => {
-                console.log('Professional SimpleMaps SVG loaded successfully, content length:', svgContent.length);
+                console.log('SVG loaded successfully, content length:', svgContent.length);
                 if (svgContent.includes('<svg') && svgContent.includes('</svg>')) {
                     this.processSVGContent(svgContent);
                 } else {
@@ -302,12 +318,44 @@ class LERWorldMap {
                 }
             })
             .catch(error => {
-                console.error('Failed to load professional SimpleMaps SVG:', error);
-                this.container.innerHTML = '<div style="text-align: center; padding: 50px; color: #666;">Error loading world map. Please check console for details.</div>';
+                console.warn(`Failed to load SVG from ${svgUrl}:`, error);
+                // Try next path
+                this.tryLoadSVG(paths, index + 1);
             });
     }
 
+    createFallbackMap() {
+        console.log('Creating fallback map visualization');
+        this.container.innerHTML = `
+            <div style="
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 400px;
+                background: #f8fafc;
+                border: 2px dashed #e2e8f0;
+                border-radius: 8px;
+                color: #64748b;
+                text-align: center;
+                padding: 40px;
+            ">
+                <div style="font-size: 48px; margin-bottom: 16px;">🌍</div>
+                <h3 style="margin: 0 0 8px 0; color: #374151;">World Map Unavailable</h3>
+                <p style="margin: 0 0 16px 0; font-size: 14px;">The interactive map could not be loaded.</p>
+                <p style="margin: 0; font-size: 12px; opacity: 0.7;">Country data is still available in the statistics panel.</p>
+            </div>
+        `;
+    }
+
     getSVGPath() {
+        // First try to get from WordPress admin localization
+        if (typeof lerAdmin !== 'undefined' && lerAdmin.pluginUrl) {
+            const svgPath = lerAdmin.pluginUrl + 'assets/svg/world.svg';
+            console.log('SVG path from lerAdmin:', svgPath);
+            return svgPath;
+        }
+        
         // Get the plugin URL for the REAL world SVG file
         const scriptTag = document.querySelector('script[src*="world-map.js"]');
         if (scriptTag) {
@@ -318,10 +366,15 @@ class LERWorldMap {
             return svgPath;
         }
         
-        // Fallback path to the real world SVG
-        const fallbackPath = '/wp-content/plugins/plugin/assets/svg/world.svg';
-        console.log('Using fallback SVG path:', fallbackPath);
-        return fallbackPath;
+        // Multiple fallback paths to try
+        const fallbackPaths = [
+            '/wp-content/plugins/plugin/assets/svg/world.svg',
+            './assets/svg/world.svg',
+            '../svg/world.svg'
+        ];
+        
+        console.log('Using fallback SVG paths:', fallbackPaths);
+        return fallbackPaths[0]; // Return first fallback for now
     }
 
     processSVGContent(svgContent) {
@@ -346,7 +399,7 @@ class LERWorldMap {
         }
 
         // Add our custom classes and attributes
-        svgElement.classList.add('world-map-svg');
+        svgElement.classList.add('ler-world-map-svg');
         svgElement.style.cursor = 'grab';
         
         // Find all country paths and add our data attributes
@@ -354,7 +407,7 @@ class LERWorldMap {
         console.log(`Found ${countryPaths.length} country paths`);
         
         countryPaths.forEach(path => {
-            path.classList.add('country');
+            path.classList.add('ler-world-map-country');
             
             // Get country ID and name from the path
             const countryId = path.getAttribute('id');
@@ -374,18 +427,18 @@ class LERWorldMap {
         
         const style = svgDoc.createElement('style');
         style.textContent = `
-            .country {
+            .ler-world-map-country {
                 stroke: #ffffff;
                 stroke-width: 0.5;
                 cursor: pointer;
                 transition: all 0.3s ease;
                 fill: #f1f5f9;
             }
-            .country:hover {
+            .ler-world-map-country:hover {
                 stroke-width: 2;
                 stroke: #333;
             }
-            .country-label {
+            .ler-world-map-country-label {
                 font-family: Arial, sans-serif;
                 font-size: 12px;
                 font-weight: bold;
@@ -394,7 +447,7 @@ class LERWorldMap {
                 fill: #333;
                 text-shadow: 1px 1px 1px rgba(255,255,255,0.8);
             }
-            .zoom-controls {
+            .ler-world-map-zoom-controls {
                 position: absolute;
                 top: 10px;
                 right: 10px;
@@ -403,7 +456,7 @@ class LERWorldMap {
                 gap: 5px;
                 z-index: 100;
             }
-            .zoom-btn {
+            .ler-world-map-zoom-btn {
                 width: 40px;
                 height: 40px;
                 border: none;
@@ -415,11 +468,11 @@ class LERWorldMap {
                 box-shadow: 0 2px 4px rgba(0,0,0,0.2);
                 transition: all 0.2s;
             }
-            .zoom-btn:hover {
+            .ler-world-map-zoom-btn:hover {
                 background: white;
                 transform: scale(1.1);
             }
-            .center-africa-btn {
+            .ler-world-map-center-africa-btn {
                 width: 120px;
                 height: 30px;
                 font-size: 12px;
@@ -442,6 +495,9 @@ class LERWorldMap {
         this.colorizeCountries();
         this.addEventListeners();
         this.addCountryLabels();
+        
+        // Add legend below the map (after the container)
+        this.addLegendBelowMap();
     }
 
     getCountryNameFromId(countryId) {
@@ -453,14 +509,14 @@ class LERWorldMap {
 
     addTooltip() {
         const tooltip = document.createElement('div');
-        tooltip.className = 'tooltip';
+        tooltip.className = 'ler-world-map-tooltip';
         tooltip.style.display = 'none';
         document.body.appendChild(tooltip);
         this.tooltip = tooltip;
     }
 
     colorizeCountries() {
-        const countries = this.container.querySelectorAll('.country');
+        const countries = this.container.querySelectorAll('.ler-world-map-country');
         
         countries.forEach(country => {
             const svgCountryName = country.getAttribute('data-country');
@@ -542,11 +598,11 @@ class LERWorldMap {
 
     addZoomControls() {
         const controls = document.createElement('div');
-        controls.className = 'zoom-controls';
+        controls.className = 'ler-world-map-zoom-controls';
         controls.innerHTML = `
-            <button class="zoom-btn" id="zoom-in" title="Zoom In">+</button>
-            <button class="zoom-btn" id="zoom-out" title="Zoom Out">−</button>
-            <button class="zoom-btn center-africa-btn" id="center-africa" title="Center on Africa">🌍 Africa</button>
+            <button class="ler-world-map-zoom-btn" id="zoom-in" title="Zoom In">+</button>
+            <button class="ler-world-map-zoom-btn" id="zoom-out" title="Zoom Out">−</button>
+            <button class="ler-world-map-zoom-btn ler-world-map-center-africa-btn" id="center-africa" title="Center on Africa">🌍 Africa</button>
         `;
         
         this.container.style.position = 'relative';
@@ -602,7 +658,7 @@ class LERWorldMap {
         const svg = this.container.querySelector('svg');
         if (!svg) return;
         
-        const labels = svg.querySelectorAll('.country-label-group');
+        const labels = svg.querySelectorAll('.ler-world-map-country-label');
         
         // Show labels only when zoomed in enough (zoom level > 1.5)
         const showLabels = this.zoom > 1.5;
@@ -616,7 +672,7 @@ class LERWorldMap {
         const svg = this.container.querySelector('svg');
         if (!svg) return;
         
-        const countries = svg.querySelectorAll('.country[data-country]');
+        const countries = svg.querySelectorAll('.ler-world-map-country[data-country]');
         
         countries.forEach(countryPath => {
             const svgCountryName = countryPath.getAttribute('data-country');
@@ -630,19 +686,19 @@ class LERWorldMap {
                 
                 // Create label group
                 const labelGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                labelGroup.classList.add('country-label-group');
+                labelGroup.classList.add('ler-world-map-country-label-group');
                 labelGroup.style.opacity = '0'; // Initially hidden
                 
                 // Country name label (use the BuddyBoss data name)
                 const nameLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                nameLabel.classList.add('country-label');
+                nameLabel.classList.add('ler-world-map-country-label');
                 nameLabel.setAttribute('x', centerX);
                 nameLabel.setAttribute('y', centerY - 8);
                 nameLabel.textContent = matchedData.name;
                 
                 // Learner count label
                 const countLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                countLabel.classList.add('country-label');
+                countLabel.classList.add('ler-world-map-country-label');
                 countLabel.setAttribute('x', centerX);
                 countLabel.setAttribute('y', centerY + 8);
                 countLabel.textContent = `${matchedData.count} learners`;
@@ -660,7 +716,7 @@ class LERWorldMap {
 
     addEventListeners() {
         const svg = this.container.querySelector('svg');
-        const countries = this.container.querySelectorAll('.country');
+        const countries = this.container.querySelectorAll('.ler-world-map-country');
         
         // Country hover events
         countries.forEach(country => {
@@ -803,28 +859,38 @@ class LERWorldMap {
 
     createLegend() {
         const legend = document.createElement('div');
-        legend.className = 'map-legend';
+        legend.className = 'ler-world-map-legend';
         
         const legendContent = `
-            <div class="legend-title">Learners per Country</div>
-            <div class="legend-scale">
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: ${this.colors.noData}"></span>
-                    <span class="legend-label">No data</span>
+            <div class="ler-world-map-legend-title">Learners per Country</div>
+            <div class="ler-world-map-legend-scale">
+                <div class="ler-world-map-legend-item">
+                    <span class="ler-world-map-legend-dot no-data"></span>
+                    <span class="ler-world-map-legend-label">No data</span>
                 </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: ${this.colors.minColor}"></span>
-                    <span class="legend-label">Low</span>
+                <div class="ler-world-map-legend-item">
+                    <span class="ler-world-map-legend-dot low"></span>
+                    <span class="ler-world-map-legend-label">Low</span>
                 </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background-color: ${this.colors.maxColor}"></span>
-                    <span class="legend-label">High</span>
+                <div class="ler-world-map-legend-item">
+                    <span class="ler-world-map-legend-dot high"></span>
+                    <span class="ler-world-map-legend-label">High</span>
                 </div>
             </div>
         `;
         
         legend.innerHTML = legendContent;
         return legend;
+    }
+
+    addLegendBelowMap() {
+        // Create legend and add it inside the map container (overlaying)
+        const legend = this.createLegend();
+        
+        // Insert the legend inside the map container (overlaying the map)
+        this.container.appendChild(legend);
+        
+        console.log('Legend added to map container');
     }
 }
 

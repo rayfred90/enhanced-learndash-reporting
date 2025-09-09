@@ -2,6 +2,7 @@
  * LearnDash Enhanced Reporting Styles
  * FluentSMTP-style TailAdmin-inspired CSS
  * Enhanced with comprehensive navigation and layout
+ * Modern Bar Chart Design with Orange & Black Theme
  */
 
 /* Colors - TailAdmin compatible */
@@ -676,6 +677,201 @@
   box-sizing: border-box;
 }
 
+/* Modern Bar Chart Styling - Orange & Black Theme */
+.ler-chart-card canvas {
+  border-radius: 8px;
+}
+
+/* Chart.js Custom Styling */
+.chartjs-tooltip {
+  background: rgba(0, 0, 0, 0.9) !important;
+  color: white !important;
+  border: 1px solid rgba(249, 115, 22, 0.5) !important;
+  border-radius: 8px !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Bar Chart Color Variables */
+:root {
+  --ler-chart-orange: #f97316;
+  --ler-chart-orange-light: rgba(249, 115, 22, 0.8);
+  --ler-chart-black: #000000;
+  --ler-chart-black-light: rgba(0, 0, 0, 0.8);
+  --ler-chart-grid: rgba(229, 231, 235, 0.5);
+  --ler-chart-text: #6b7280;
+}
+
+/* Enhanced Chart Container */
+.ler-chart {
+  position: relative;
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Chart Header Styling */
+.ler-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ler-chart-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.ler-chart-subtitle {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0.25rem 0 0 0;
+}
+
+.ler-chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ler-form-select {
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") no-repeat right 0.5rem center/1.25rem 1.25rem;
+  font-size: 0.875rem;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  appearance: none;
+  min-width: 140px;
+}
+
+.ler-form-select:focus {
+  outline: none;
+  border-color: var(--ler-chart-orange);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+}
+
+/* Custom Date Range Styling */
+.ler-custom-date-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  margin-top: 0.5rem;
+}
+
+.ler-form-input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  background: white;
+  color: #374151;
+  transition: border-color 0.2s ease;
+}
+
+.ler-form-input:focus {
+  outline: none;
+  border-color: var(--ler-chart-orange);
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.1);
+}
+
+.ler-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ler-btn-primary {
+  background: var(--ler-chart-orange);
+  color: white;
+}
+
+.ler-btn-primary:hover {
+  background: #ea580c;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+
+.ler-btn-secondary {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.ler-btn-secondary:hover {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+}
+
+.ler-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ler-btn-secondary:disabled:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  transform: none;
+}
+
+/* Chart Loading States */
+.ler-chart-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.ler-chart-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: #dc2626;
+  text-align: center;
+}
+
+/* Chart Animation Enhancement */
+@keyframes chartFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ler-chart-card.loaded {
+  animation: chartFadeIn 0.6s ease-out;
+}
+
 .chart-header {
   margin-bottom: 1rem;
   display: flex;
@@ -717,7 +913,7 @@
 }
 
 .chart-container-small {
-  height: 200px;
+  height: 320px;
 }
 
 .mini-chart-container {
@@ -823,7 +1019,7 @@
 }
 
 .stat-dot.not-enrolled {
-  background-color: #0F766E; /* Teal */
+  background-color: #000000; /* Black */
 }
 
 .stat-label {
@@ -1288,6 +1484,13 @@
   line-height: 1.4;
 }
 
+.completion-course .course-title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .course-title {
   font-weight: 500;
   margin-bottom: 0.25rem;
@@ -1312,18 +1515,26 @@
   font-size: 0.875rem;
   min-width: 50px;
   text-align: right;
+  color: #ffffff;
+  background-color: #f97316; /* Orange background */
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-block;
 }
 
 .completion-rate.high {
-  color: var(--ler-success);
+  background-color: #22c55e; /* Green for high completion rates */
+  color: #ffffff;
 }
 
 .completion-rate.medium {
-  color: var(--ler-warning);
+  background-color: #f97316; /* Orange for medium completion rates */
+  color: #ffffff;
 }
 
 .completion-rate.low {
-  color: var(--ler-danger);
+  background-color: #ef4444; /* Red for low completion rates */
+  color: #ffffff;
 }
 
 .completion-pagination {

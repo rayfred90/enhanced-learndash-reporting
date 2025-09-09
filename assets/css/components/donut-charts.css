@@ -1,0 +1,175 @@
+/**
+ * Donut Charts Component
+ * Specific styling for donut/pie chart implementations
+ */
+
+/* Debug: Ensure CSS is loaded */
+.ler-donut-chart-container::before {
+  content: "Donut CSS Loaded";
+  position: absolute;
+  top: -20px;
+  left: 0;
+  font-size: 10px;
+  color: #ccc;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Donut Chart Container */
+.ler-donut-chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  position: relative;
+}
+
+.ler-donut-chart-container .ler-chart {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 300px;
+}
+
+.ler-donut-chart-container .ler-chart canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Enrollment Status Chart Styles - High Specificity to Override Conflicts */
+.ler-chart-card .ler-donut-chart-container .enrollment-stats {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 2rem !important;
+  width: 100% !important;
+  padding: 0 !important;
+  border-top: none !important;
+  margin-top: 0 !important;
+  flex-wrap: wrap;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  margin-bottom: 0 !important;
+  padding: 0.75rem 1rem !important;
+  border-radius: 6px !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  background-color: transparent !important;
+  min-width: 120px;
+  justify-content: flex-start;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-row:hover {
+  background-color: rgba(249, 115, 22, 0.05) !important;
+  transform: translateY(-1px) !important;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-row.highlight {
+  background-color: rgba(249, 115, 22, 0.1) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-row:last-child {
+  margin-bottom: 0 !important;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-dot {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50% !important;
+  flex-shrink: 0 !important;
+  transition: transform 0.2s ease !important;
+  display: inline-block !important;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-row:hover .stat-dot {
+  transform: scale(1.2) !important;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-dot.enrolled {
+  background-color: #F97316 !important; /* Orange */
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-dot.not-enrolled {
+  background-color: #000000 !important; /* Black */
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .enrollment-stat-label {
+  font-size: 0.875rem !important;
+  color: #374151 !important;
+  font-weight: 500 !important;
+  margin-right: 0.25rem !important;
+  display: inline !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .enrollment-stat-value {
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  color: #1f2937 !important;
+  display: inline !important;
+}
+
+.ler-chart-card .ler-donut-chart-container .enrollment-stats .enrollment-stat-percentage {
+  font-size: 0.75rem !important;
+  color: #6b7280 !important;
+  margin-left: 0.25rem !important;
+  display: inline !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .ler-chart-card .ler-donut-chart-container .enrollment-stats {
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+    align-items: center !important;
+  }
+  
+  .ler-chart-card .ler-donut-chart-container .enrollment-stats .stat-row {
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 300px !important;
+  }
+}
+
+.ler-stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ler-stat-item:last-child {
+  border-bottom: none;
+}
+
+.ler-country-stats {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.ler-stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ler-stat-item:last-child {
+  border-bottom: none;
+}
+
+.ler-country-stats {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
