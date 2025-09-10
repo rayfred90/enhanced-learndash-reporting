@@ -27,6 +27,48 @@ if (file_exists($analytics_file)) {
     $country_distribution = $dashboard_analytics->get_country_distribution();
     $performance_metrics = $dashboard_analytics->get_performance_metrics();
     
+    // Calculate new enrollments for today and yesterday for daily difference
+    try {
+        global $wpdb;
+        
+        // Get today's new enrollments (courses enrolled today)
+        $today_enrollments = $wpdb->get_var("
+            SELECT COUNT(*) 
+            FROM {$wpdb->prefix}learndash_user_activity 
+            WHERE activity_type = 'course' 
+            AND activity_started IS NOT NULL 
+            AND activity_started > 0
+            AND DATE(FROM_UNIXTIME(activity_started)) = CURDATE()
+        ");
+        
+        // Get yesterday's new enrollments for comparison
+        $yesterday_enrollments = $wpdb->get_var("
+            SELECT COUNT(*) 
+            FROM {$wpdb->prefix}learndash_user_activity 
+            WHERE activity_type = 'course' 
+            AND activity_started IS NOT NULL 
+            AND activity_started > 0
+            AND DATE(FROM_UNIXTIME(activity_started)) = DATE_SUB(CURDATE(), INTERVAL 1 DAY)
+        ");
+        
+        // Calculate daily difference percentage
+        $daily_difference = 0;
+        if ($yesterday_enrollments > 0) {
+            $daily_difference = (($today_enrollments - $yesterday_enrollments) / $yesterday_enrollments) * 100;
+        } elseif ($today_enrollments > 0) {
+            $daily_difference = 100; // 100% increase if yesterday was 0 but today has enrollments
+        }
+        
+        // Add to overview stats
+        $overview_stats['new_enrollments'] = $today_enrollments;
+        $overview_stats['new_enrollments_change'] = $daily_difference;
+        
+    } catch (Exception $e) {
+        error_log('LER New Enrollments Calculation Error: ' . $e->getMessage());
+        $overview_stats['new_enrollments'] = 0;
+        $overview_stats['new_enrollments_change'] = 0;
+    }
+    
     // Calculate country statistics
     if (!empty($country_distribution)) {
         $total_countries = count($country_distribution);
@@ -374,34 +416,17 @@ try {
 
         <div class="ler-kpi-card">
             <div class="ler-kpi-icon">
-                <i class="fas fa-chart-line"></i>
+                <i class="fas fa-user-plus"></i>
             </div>
             <div class="ler-kpi-content">
-                <div class="ler-kpi-value"><?php echo number_format($overview_stats['active_learners'] ?? 0); ?></div>
-                <div class="ler-kpi-label">Active Learners</div>
-                <div class="ler-kpi-change positive">+8.4%</div>
-            </div>
-        </div>
-
-        <div class="ler-kpi-card">
-            <div class="ler-kpi-icon">
-                <i class="fas fa-graduation-cap"></i>
-            </div>
-            <div class="ler-kpi-content">
-                <div class="ler-kpi-value"><?php echo number_format($overview_stats['completion_rate'] ?? 0, 1); ?>%</div>
-                <div class="ler-kpi-label">Completion Rate</div>
-                <div class="ler-kpi-change positive">+2.1%</div>
-            </div>
-        </div>
-
-        <div class="ler-kpi-card">
-            <div class="ler-kpi-icon">
-                <i class="fas fa-clock"></i>
-            </div>
-            <div class="ler-kpi-content">
-                <div class="ler-kpi-value">24.5</div>
-                <div class="ler-kpi-label">Avg Study Time</div>
-                <div class="ler-kpi-change neutral">+0.2%</div>
+                <div class="ler-kpi-value"><?php echo number_format($overview_stats['new_enrollments'] ?? 0); ?></div>
+                <div class="ler-kpi-label">New Enrollments</div>
+                <?php 
+                $change = $overview_stats['new_enrollments_change'] ?? 0;
+                $change_class = $change >= 0 ? 'positive' : 'negative';
+                $change_text = $change >= 0 ? '+' . number_format($change, 1) : number_format($change, 1);
+                ?>
+                <div class="ler-kpi-change <?php echo $change_class; ?>"><?php echo $change_text; ?>%</div>
             </div>
         </div>
     </div>
